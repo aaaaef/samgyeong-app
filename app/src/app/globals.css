@@ -1,0 +1,194 @@
+:root {
+  --indigo: #1d2642; /* 쪽빛 */
+  --paper: #ebe1c9; /* 한지 */
+  --ink: #2a251f; /* 먹 */
+  --seal: #ad3a2c; /* 인주 */
+  --brass: #c4a463; /* 놋 */
+  --serif: 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+  --sans: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--indigo);
+  color: var(--paper);
+  font-family: var(--sans);
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* ---- 휴대폰 틀 (명세 F12) ---- */
+
+.phone {
+  min-height: 100dvh;
+  background: var(--indigo);
+}
+
+.phone-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.phone-scroll > main {
+  flex: 1;
+}
+
+.desktop-qr {
+  display: none;
+}
+
+/* 431px부터는 틀 안에서 스크롤한다. transform이 있어 안쪽의 position: fixed도 틀에 붙는다 */
+@media (min-width: 431px) {
+  .phone {
+    width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    transform: translateZ(0);
+  }
+
+  .phone-scroll {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .phone-scroll > main {
+    flex: 1 0 auto;
+  }
+}
+
+@media (min-width: 900px) {
+  body {
+    background: #131a2f;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    height: 100dvh;
+    place-items: center;
+  }
+
+  .phone {
+    height: min(100dvh, 900px);
+    border-radius: 36px;
+    box-shadow: 0 0 0 1px rgb(196 164 99 / 45%);
+  }
+
+  .desktop-qr {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 215px + 28px);
+    display: grid;
+    gap: 8px;
+    width: 180px;
+    font-size: 14px;
+    transform: translateY(-50%);
+  }
+
+  .desktop-qr-title {
+    font-family: var(--serif);
+    font-size: 18px;
+  }
+}
+
+/* ---- 공통 조각 ---- */
+
+.demo-bar {
+  padding: 6px 12px;
+  background: var(--brass);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.demo-jumps {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.demo-jumps button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.about-link {
+  text-align: center;
+  font-size: 13px;
+}
+
+.about-link a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 12px;
+}
+
+.timetable-note {
+  font-size: 13px;
+}
+
+.coming-soon {
+  padding: 32px 20px;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  .no-print {
+    display: none;
+  }
+}

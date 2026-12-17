@@ -1,0 +1,378 @@
+{
+ "version": "v1",
+ "dayType": "weekday",
+ "last": {
+  "hongdae": {
+   "daehwa": {
+    "min": 1430,
+    "queriedOn": "2026-12-04"
+   },
+   "suwon": {
+    "min": 1400,
+    "queriedOn": "2026-12-04"
+   },
+   "bupyeong": {
+    "min": 1438,
+    "queriedOn": "2026-12-04"
+   },
+   "uijeongbu": {
+    "min": 1398,
+    "queriedOn": "2026-12-04"
+   },
+   "seohyeon": {
+    "min": 1393,
+    "queriedOn": "2026-12-04"
+   },
+   "suji": {
+    "min": 1400,
+    "queriedOn": "2026-12-17"
+   },
+   "giheung": {
+    "min": 1356,
+    "queriedOn": "2026-12-17"
+   },
+   "dongtan": {
+    "min": 1415,
+    "queriedOn": "2026-12-17"
+   },
+   "yeongtong": {
+    "min": 1356,
+    "queriedOn": "2026-12-17"
+   },
+   "bucheon": {
+    "min": 1416,
+    "queriedOn": "2026-12-06"
+   },
+   "geomam": {
+    "min": 1448,
+    "queriedOn": "2026-12-06"
+   },
+   "unjeong": {
+    "min": 1414,
+    "queriedOn": "2026-12-06"
+   },
+   "sau": {
+    "min": 1448,
+    "queriedOn": "2026-12-06"
+   },
+   "donong": {
+    "min": 1389,
+    "queriedOn": "2026-12-17"
+   },
+   "hanam": {
+    "min": 1422,
+    "queriedOn": "2026-12-17"
+   }
+  },
+  "jongno3ga": {
+   "daehwa": {
+    "min": 1430,
+    "queriedOn": "2026-12-04"
+   },
+   "suwon": {
+    "min": 1390,
+    "queriedOn": "2026-12-04"
+   },
+   "bupyeong": {
+    "min": 1414,
+    "queriedOn": "2026-12-04"
+   },
+   "uijeongbu": {
+    "min": 1420,
+    "queriedOn": "2026-12-04"
+   },
+   "seohyeon": {
+    "min": 1394,
+    "queriedOn": "2026-12-04"
+   },
+   "suji": {
+    "min": 1411,
+    "queriedOn": "2026-12-17"
+   },
+   "giheung": {
+    "min": 1373,
+    "queriedOn": "2026-12-17"
+   },
+   "dongtan": {
+    "min": 1435,
+    "queriedOn": "2026-12-17"
+   },
+   "yeongtong": {
+    "min": 1373,
+    "queriedOn": "2026-12-17"
+   },
+   "bucheon": {
+    "min": 1406,
+    "queriedOn": "2026-12-17"
+   },
+   "geomam": {
+    "min": 1426,
+    "queriedOn": "2026-12-17"
+   },
+   "unjeong": {
+    "min": 1406,
+    "queriedOn": "2026-12-17"
+   },
+   "sau": {
+    "min": 1426,
+    "queriedOn": "2026-12-17"
+   },
+   "donong": {
+    "min": 1407,
+    "queriedOn": "2026-12-17"
+   },
+   "hanam": {
+    "min": 1438,
+    "queriedOn": "2026-12-17"
+   }
+  },
+  "euljiro3ga": {
+   "daehwa": {
+    "min": 1428,
+    "queriedOn": "2026-12-04"
+   },
+   "suwon": {
+    "min": 1386,
+    "queriedOn": "2026-12-04"
+   },
+   "bupyeong": {
+    "min": 1418,
+    "queriedOn": "2026-12-04"
+   },
+   "uijeongbu": {
+    "min": 1412,
+    "queriedOn": "2026-12-04"
+   },
+   "seohyeon": {
+    "min": 1402,
+    "queriedOn": "2026-12-04"
+   },
+   "suji": {
+    "min": 1412,
+    "queriedOn": "2026-12-17"
+   },
+   "giheung": {
+    "min": 1375,
+    "queriedOn": "2026-12-17"
+   },
+   "dongtan": {
+    "min": 1436,
+    "queriedOn": "2026-12-17"
+   },
+   "yeongtong": {
+    "min": 1375,
+    "queriedOn": "2026-12-17"
+   },
+   "bucheon": {
+    "min": 1402,
+    "queriedOn": "2026-12-17"
+   },
+   "geomam": {
+    "min": 1425,
+    "queriedOn": "2026-12-17"
+   },
+   "unjeong": {
+    "min": 1401,
+    "queriedOn": "2026-12-17"
+   },
+   "sau": {
+    "min": 1425,
+    "queriedOn": "2026-12-17"
+   },
+   "donong": {
+    "min": 1402,
+    "queriedOn": "2026-12-17"
+   },
+   "hanam": {
+    "min": 1435,
+    "queriedOn": "2026-12-17"
+   }
+  },
+  "gangnam": {
+   "daehwa": {
+    "min": 1405,
+    "queriedOn": "2026-12-04"
+   },
+   "suwon": {
+    "min": 1395,
+    "queriedOn": "2026-12-04"
+   },
+   "bupyeong": {
+    "min": 1416,
+    "queriedOn": "2026-12-04"
+   },
+   "uijeongbu": {
+    "min": 1399,
+    "queriedOn": "2026-12-04"
+   },
+   "seohyeon": {
+    "min": 1414,
+    "queriedOn": "2026-12-04"
+   },
+   "suji": {
+    "min": 1443,
+    "queriedOn": "2026-12-06"
+   },
+   "giheung": {
+    "min": 1395,
+    "queriedOn": "2026-12-06"
+   },
+   "dongtan": {
+    "min": 1455,
+    "queriedOn": "2026-12-06"
+   },
+   "yeongtong": {
+    "min": 1395,
+    "queriedOn": "2026-12-06"
+   },
+   "bucheon": {
+    "min": 1399,
+    "queriedOn": "2026-12-17"
+   },
+   "geomam": {
+    "min": 1409,
+    "queriedOn": "2026-12-17"
+   },
+   "unjeong": {
+    "min": 1379,
+    "queriedOn": "2026-12-17"
+   },
+   "sau": {
+    "min": 1419,
+    "queriedOn": "2026-12-17"
+   },
+   "donong": {
+    "min": 1395,
+    "queriedOn": "2026-12-17"
+   },
+   "hanam": {
+    "min": 1439,
+    "queriedOn": "2026-12-17"
+   }
+  },
+  "seongsu": {
+   "daehwa": {
+    "min": 1411,
+    "queriedOn": "2026-12-04"
+   },
+   "suwon": {
+    "min": 1374,
+    "queriedOn": "2026-12-04"
+   },
+   "bupyeong": {
+    "min": 1405,
+    "queriedOn": "2026-12-04"
+   },
+   "uijeongbu": {
+    "min": 1411,
+    "queriedOn": "2026-12-04"
+   },
+   "seohyeon": {
+    "min": 1405,
+    "queriedOn": "2026-12-04"
+   },
+   "suji": {
+    "min": 1411,
+    "queriedOn": "2026-12-17"
+   },
+   "giheung": {
+    "min": 1367,
+    "queriedOn": "2026-12-17"
+   },
+   "dongtan": {
+    "min": 1439,
+    "queriedOn": "2026-12-17"
+   },
+   "yeongtong": {
+    "min": 1367,
+    "queriedOn": "2026-12-17"
+   },
+   "bucheon": {
+    "min": 1388,
+    "queriedOn": "2026-12-17"
+   },
+   "geomam": {
+    "min": 1411,
+    "queriedOn": "2026-12-17"
+   },
+   "unjeong": {
+    "min": 1388,
+    "queriedOn": "2026-12-17"
+   },
+   "sau": {
+    "min": 1411,
+    "queriedOn": "2026-12-17"
+   },
+   "donong": {
+    "min": 1404,
+    "queriedOn": "2026-12-06"
+   },
+   "hanam": {
+    "min": 1439,
+    "queriedOn": "2026-12-06"
+   }
+  },
+  "konkuk": {
+   "daehwa": {
+    "min": 1408,
+    "queriedOn": "2026-12-04"
+   },
+   "suwon": {
+    "min": 1383,
+    "queriedOn": "2026-12-04"
+   },
+   "bupyeong": {
+    "min": 1411,
+    "queriedOn": "2026-12-04"
+   },
+   "uijeongbu": {
+    "min": 1421,
+    "queriedOn": "2026-12-04"
+   },
+   "seohyeon": {
+    "min": 1411,
+    "queriedOn": "2026-12-04"
+   },
+   "suji": {
+    "min": 1420,
+    "queriedOn": "2026-12-17"
+   },
+   "giheung": {
+    "min": 1372,
+    "queriedOn": "2026-12-17"
+   },
+   "dongtan": {
+    "min": 1441,
+    "queriedOn": "2026-12-17"
+   },
+   "yeongtong": {
+    "min": 1372,
+    "queriedOn": "2026-12-17"
+   },
+   "bucheon": {
+    "min": 1391,
+    "queriedOn": "2026-12-17"
+   },
+   "geomam": {
+    "min": 1408,
+    "queriedOn": "2026-12-17"
+   },
+   "unjeong": {
+    "min": 1384,
+    "queriedOn": "2026-12-17"
+   },
+   "sau": {
+    "min": 1411,
+    "queriedOn": "2026-12-17"
+   },
+   "donong": {
+    "min": 1409,
+    "queriedOn": "2026-12-06"
+   },
+   "hanam": {
+    "min": 1449,
+    "queriedOn": "2026-12-06"
+   }
+  }
+ }
+}

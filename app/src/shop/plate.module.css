@@ -1,0 +1,108 @@
+/* S5 QR 패. --u는 종이의 1mm다. 화면에서는 폭에 맞춰 같은 비율로 줄어든다 */
+@page {
+  size: A5 portrait;
+  margin: 0;
+}
+
+.page {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.warning,
+.missing {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.warning {
+  padding: 12px 14px;
+  border: 1px solid var(--brass);
+  border-radius: 4px;
+}
+
+.missing {
+  padding: 32px 20px;
+  font-size: 22px;
+}
+
+.frame {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.plate {
+  --u: calc(100cqw / 148);
+  width: calc(148 * var(--u));
+  height: calc(210 * var(--u));
+  padding: calc(8 * var(--u));
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+
+.border {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: calc(12 * var(--u)) calc(6 * var(--u));
+  border: calc(0.6 * var(--u)) solid var(--ink);
+  outline: calc(0.25 * var(--u)) solid var(--ink);
+  outline-offset: calc(-2.2 * var(--u));
+}
+
+.border h1 {
+  font-size: calc(11 * var(--u));
+  line-height: 1.25;
+}
+
+.walk {
+  margin-top: calc(-4 * var(--u));
+  font-size: calc(6 * var(--u));
+}
+
+.qr {
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.slogan {
+  color: var(--seal);
+  font-family: var(--serif);
+  font-size: calc(9 * var(--u));
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@media print {
+  .page {
+    display: block;
+    padding: 0;
+  }
+
+  .frame {
+    max-width: none;
+    container-type: normal;
+  }
+
+  /* 반올림 때문에 빈 둘째 장이 생기지 않게 1mm 줄인다 */
+  .plate {
+    --u: 1mm;
+    height: 209mm;
+    overflow: hidden;
+    background: none;
+    break-inside: avoid;
+  }
+}

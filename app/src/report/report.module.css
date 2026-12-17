@@ -1,0 +1,765 @@
+/* S6·S7·S8. 색은 globals.css의 다섯 가지와 그 사이 색만 쓴다 */
+.screen {
+  --night: color-mix(in srgb, var(--indigo) 91%, var(--paper)); /* 쪽빛보다 밝은 칸 */
+  --dim: color-mix(in srgb, var(--paper) 78%, var(--indigo)); /* 쪽빛 위의 보조 글자 */
+  --line: color-mix(in srgb, var(--paper) 25%, transparent);
+  --ink-soft: color-mix(in srgb, var(--ink) 78%, var(--paper)); /* 한지 위의 보조 글자 */
+  --ink-line: color-mix(in srgb, var(--ink) 20%, transparent);
+  --event: color-mix(in srgb, var(--brass) 65%, transparent);
+  padding: 0 16px;
+  touch-action: manipulation;
+}
+
+.screen ul,
+.screen dl,
+.screen dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.screen h1 {
+  font-size: 22px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.screen h2 {
+  font-size: 19px;
+}
+
+.screen > section {
+  padding-top: 28px;
+}
+
+.screen > section > p {
+  margin-top: 8px;
+}
+
+.screen > section > .origin {
+  margin-top: 0;
+}
+
+.dim {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.dim a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--paper);
+}
+
+.origin {
+  color: var(--brass);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---- 이동 ---- */
+
+.nav {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--dim);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.notice {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--brass);
+  border-radius: 4px;
+}
+
+.notice button {
+  display: block;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--paper);
+  border-radius: 6px;
+}
+
+.basis {
+  margin-top: 8px;
+  color: var(--dim);
+}
+
+/* ---- S6 위쪽 숫자 ---- */
+
+.screen .headline {
+  display: grid;
+  gap: 4px 14px;
+  margin: 12px 0 10px;
+  padding: 14px 16px;
+  grid-template-columns: 1.6fr 1fr;
+  border-radius: 4px;
+  outline: 1px solid var(--ink);
+  outline-offset: -6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.headline div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.headline dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.headline dd {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.headline dd small {
+  font-family: var(--sans);
+}
+
+/* ---- S6 순위표 ---- */
+
+.ranks,
+.inflow {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.ranks {
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  table-layout: fixed;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ranks th,
+.ranks td {
+  padding: 9px 3px;
+  font-weight: 400;
+  text-align: right;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranks th:nth-child(-n + 2),
+.ranks td:nth-child(-n + 2) {
+  text-align: left;
+}
+
+.ranks tr > :first-child {
+  width: 21%;
+  padding-left: 8px;
+}
+
+.ranks tr > :nth-child(2) {
+  width: 19%;
+  font-weight: 700;
+}
+
+.ranks tr > :last-child {
+  padding-right: 8px;
+}
+
+.ranks tbody tr > :last-child {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ranks thead th {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.ranks tbody tr {
+  border-top: 1px solid var(--ink-line);
+}
+
+.ranks tbody .busRow {
+  border-top: 0;
+}
+
+.ranks tbody .busRow td {
+  padding: 0 8px 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.screen .busRow dl {
+  padding: 8px 10px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 4px;
+}
+
+.busRow dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.busRow dd + dt {
+  margin-top: 6px;
+}
+
+.busRow td > small {
+  margin-top: 4px;
+}
+
+/* ---- S7 비교 ---- */
+
+.versus {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.mine,
+.best {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 4px;
+}
+
+.mine {
+  border: 1px solid var(--line);
+  background: var(--night);
+}
+
+.best {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.screen .versus h2 {
+  font-family: var(--sans);
+  font-size: 13px;
+}
+
+.times strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.times span {
+  font-size: 13px;
+}
+
+.screen .counts {
+  margin-top: 6px;
+}
+
+.counts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.counts dd {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.problem {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.problem strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.verdict {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.verdict b,
+.why b {
+  color: var(--brass);
+}
+
+.why {
+  margin-top: 4px;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.options {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.options button {
+  min-height: 52px;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  line-height: 1.3;
+}
+
+.options strong {
+  display: block;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.options span {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.options button[data-enough='true'] {
+  border-color: var(--brass);
+}
+
+.options button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.options button[aria-pressed='true'] strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.options button[aria-pressed='true'] span {
+  color: var(--ink-soft);
+}
+
+/* ---- S7 막차 시간축 ---- */
+
+.timeline {
+  --label: 62px;
+  --state: 64px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 12px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.keyEvent {
+  width: 14px;
+  height: 14px;
+  background: var(--event);
+}
+
+.keyLeave {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--indigo);
+}
+
+.keyLast {
+  width: 2px;
+  height: 14px;
+  background: var(--ink);
+}
+
+.lanes {
+  position: relative;
+  margin-top: 8px;
+  padding-bottom: 34px;
+}
+
+/* 줄의 가운데 칸과 같은 자리 */
+.plot,
+.ticks {
+  position: absolute;
+  right: calc(var(--state) + 8px);
+  left: calc(var(--label) + 8px);
+}
+
+.plot {
+  top: 0;
+  bottom: 34px;
+}
+
+.ticks {
+  bottom: 0;
+  height: 32px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ticks span {
+  position: absolute;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.tick,
+.eventBand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.tick {
+  width: 1px;
+  background: var(--ink-line);
+}
+
+.eventBand {
+  border-right: 2px solid var(--ink);
+  background: var(--event);
+}
+
+.lanes li {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 38px;
+  grid-template-columns: var(--label) minmax(0, 1fr) var(--state);
+  column-gap: 8px;
+}
+
+.dir {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lane {
+  position: relative;
+  height: 14px;
+}
+
+.walk,
+.last,
+.leave {
+  position: absolute;
+  top: 50%;
+}
+
+.walk {
+  height: 2px;
+  margin-top: -1px;
+  background: var(--ink-soft);
+}
+
+.last {
+  width: 2px;
+  height: 14px;
+  margin: -7px 0 0 -1px;
+  background: var(--ink);
+}
+
+.leave {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--indigo);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.lanes li[data-stays='false'] .leave {
+  background: var(--seal);
+}
+
+.state {
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.state b {
+  font-variant-numeric: tabular-nums;
+}
+
+.lanes li[data-stays='false'] small {
+  color: var(--seal);
+  font-weight: 700;
+}
+
+.offAxis {
+  font-size: 13px;
+}
+
+.details {
+  margin-top: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.details summary {
+  min-height: 44px;
+  padding: 11px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.screen .details dl {
+  padding-bottom: 12px;
+  font-size: 14px;
+}
+
+.details dt {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.details dd + dt {
+  margin-top: 8px;
+}
+
+/* ---- S7 예시 일행과 유입, 앱 기록, 라이선스 줄 ---- */
+
+.screen .sample,
+.screen .recordList,
+.screen .licenses {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.sample li,
+.recordList li,
+.licenses li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.sample li > :first-child {
+  flex: 0 0 60px;
+  font-weight: 700;
+}
+
+.sample li > :nth-child(2) {
+  flex: 1;
+}
+
+.sample strong[data-stays='true'] {
+  color: var(--brass);
+}
+
+.inflow {
+  font-size: 14px;
+}
+
+.inflow th,
+.inflow td {
+  padding: 7px 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.inflow thead th {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.inflow tbody tr {
+  border-top: 1px solid var(--ink-line);
+}
+
+.inflow td:last-child {
+  width: 42%;
+}
+
+.inflow i {
+  display: block;
+  height: 5px;
+  border-radius: 0 3px 3px 0;
+  background: var(--indigo);
+}
+
+.shops {
+  font-size: 15px;
+}
+
+.shops strong {
+  font-family: var(--serif);
+  font-size: 22px;
+}
+
+.screen > .records {
+  margin-top: 28px;
+  padding: 16px 0 12px;
+  border-top: 3px double var(--brass);
+}
+
+.empty {
+  padding: 8px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.scans div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.scans dd {
+  font-weight: 700;
+}
+
+/* ---- S8 ---- */
+
+.source {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.source h3 {
+  font-size: 16px;
+}
+
+.source dl div {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  grid-template-columns: 68px 1fr;
+}
+
+.source dt {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.formulas dt {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.formulas dd,
+.plain li {
+  font-size: 15px;
+}
+
+.plain li {
+  margin-top: 8px;
+}
+
+.screen section > h3 {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.licenses li {
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.licenses small {
+  color: var(--dim);
+}
+
+.licenses b {
+  font-size: 13px;
+  text-align: right;
+}
+
+/* ---- 아래에 붙는 버튼 ---- */
+
+.bar {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  margin: 12px -16px 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--indigo);
+}
+
+.main,
+.second {
+  flex: 1 1 0;
+  min-height: 52px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.main {
+  background: var(--seal);
+  color: var(--paper);
+  font-size: 17px;
+}
+
+.main:disabled,
+.main[aria-disabled='true'] {
+  border: 1px dashed var(--dim);
+  background: none;
+  color: var(--dim);
+  font-size: 14px;
+  cursor: not-allowed;
+}
+
+.second {
+  border: 1px solid var(--paper);
+  font-size: 15px;
+}
