@@ -1,7 +1,7 @@
 // S3 통행첩 보기와 인정 종 (명세 S3, B1~B5)
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoSideScroll, watchErrors } from '../../../tests/acceptance/helpers';
-import { breakPass, closeDb, insertPass } from '../testing/db';
+import { breakPass, closeDb, insertPass, setExpiry } from '../testing/db';
 import { countRings, makePass, openMake } from '../testing/page';
 
 test.afterAll(closeDb);
@@ -368,4 +368,169 @@ test('AC-19 열어 둔 화면도 실제 만료 시각이 되면 닫힌다', asyn
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('기간이 지난 통행첩이에요', {
     timeout: 8000,
   });
+});
+
+/** 통행첩을 다시 조회한 횟수 */
+function watchLookups(page: Page): { count: number } {
+  const seen = { count: 0 };
+  page.on('request', (r) => {
+    if (r.method() === 'GET' && new URL(r.url()).pathname.startsWith('/api/passes/')) seen.count += 1;
+  });
+  return seen;
+}
+const goOnline = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('online')));
+/** 열고 화면 코드가 움직일 때까지 기다린다. 그 전에 시계를 돌리면 화면이 세지 못한다 */
+async function openAndWait(page: Page, token: string): Promise<void> {
+  await page.goto(`/p/${token}?demo=1`);
+  await expect(page.getByTestId('demo-bar')).toBeVisible();
+}
+
+test('AC-18 일시 오류로 연 통행첩은 5초·15초·60초 뒤, 그 뒤 60초마다 조회해 저절로 열린다', async ({ page }) => {
+  const token = await insertPass();
+  const fix = await breakPass(token);
+  const lookups = watchLookups(page);
+  await page.clock.install();
+  await openAndWait(page, token);
+  const problem = page.getByTestId('pass-problem');
+  await expect(problem).toContainText('누르지 않아도 저절로 다시 열어 볼게요');
+  await expectNoSideScroll(page);
+  await page.getByTestId('pass-retry').focus();
+  // 조회하는 동안 화면이 조금이라도 바뀌면 센다
+  await problem.evaluate((box) => {
+    const w = window as unknown as { changes: number };
+    w.changes = 0;
+    new MutationObserver((list) => (w.changes += list.length)).observe(box, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+  });
+  for (const [seconds, total] of [[5, 1], [15, 2], [60, 3], [60, 4], [60, 5]] as const) {
+    await page.clock.runFor((seconds - 2) * 1000);
+    expect(lookups.count).toBe(total - 1);
+    const answered = page.waitForResponse('**/api/passes/*');
+    await page.clock.runFor(2000);
+    expect((await answered).status()).toBe(503);
+    await page.waitForTimeout(100);
+    expect(lookups.count).toBe(total);
+  }
+  expect(await page.evaluate(() => (window as unknown as { changes: number }).changes)).toBe(0);
+  await expect(page.getByTestId('pass-retry')).toBeFocused();
+
+  await fix();
+  await page.clock.runFor(60_000);
+  await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
+  await page.clock.runFor(180_000);
+  await goOnline(page);
+  expect(lookups.count).toBe(6);
+});
+
+test('AC-18 통신이 돌아오거나 화면이 다시 보이면 바로 조회하고, 가려진 화면과 떠난 화면은 조회하지 않는다', async ({ page }) => {
+  const token = await insertPass();
+  await breakPass(token);
+  const lookups = watchLookups(page);
+  await page.clock.install();
+  await openAndWait(page, token);
+  await expect(page.getByTestId('pass-problem')).toBeVisible();
+  const expectLookups = async (total: number) => {
+    await expect.poll(() => lookups.count).toBe(total);
+    await page.waitForTimeout(150);
+    expect(lookups.count).toBe(total);
+  };
+  await page.clock.runFor(5000);
+  await expectLookups(1);
+  await goOnline(page);
+  await expectLookups(2);
+  await page.clock.runFor(5000); // 처음부터 다시 센다
+  await expectLookups(3);
+
+  await setHidden(page, true);
+  await page.clock.runFor(300_000);
+  await goOnline(page);
+  await expectLookups(3);
+  await setHidden(page, false);
+  await expectLookups(4);
+  await page.clock.runFor(5000);
+  await expectLookups(5);
+
+  await page.getByRole('link', { name: '만날 동네 고르기' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  await expect(page.getByTestId('pass-problem')).toHaveCount(0);
+  await page.clock.runFor(300_000);
+  await goOnline(page);
+  await expectLookups(5);
+});
+
+test('AC-18 조회하는 동안에는 누르거나 통신이 돌아와도 또 조회하지 않는다', async ({ page }) => {
+  const token = await insertPass();
+  const fix = await breakPass(token);
+  await page.clock.install();
+  const lookups = watchLookups(page);
+  let answer = () => {};
+  await page.route('**/api/passes/*', async (route) => {
+    await new Promise<void>((resolve) => (answer = resolve));
+    await route.continue();
+  });
+  await openAndWait(page, token);
+  await page.clock.runFor(5000);
+  await expect.poll(() => lookups.count).toBe(1);
+  await goOnline(page);
+  await page.getByTestId('pass-retry').click();
+  await expect(page.getByTestId('pass-retry')).toHaveText('불러오는 중');
+  expect(lookups.count).toBe(1);
+  await fix();
+  answer();
+  await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
+  expect(lookups.count).toBe(1);
+});
+
+test('AC-19 없음과 만료는 다시 조회하지 않고, 조회하다가 만료를 알게 되면 멈춘다', async ({ page }) => {
+  const lookups = watchLookups(page);
+  const title = page.getByRole('heading', { level: 1 });
+  await page.clock.install();
+  const stayQuiet = async (words: string, total: number) => {
+    await expect(title).toHaveText(words);
+    await page.clock.runFor(300_000);
+    await goOnline(page);
+    await setHidden(page, true);
+    await setHidden(page, false);
+    await page.waitForTimeout(200);
+    expect(lookups.count).toBe(total);
+  };
+  await openAndWait(page, 'AAAAAAAAAAAAAAAAAAAAAA');
+  await stayQuiet('통행첩을 찾을 수 없어요', 0);
+  await openAndWait(page, await insertPass({ expiresInMs: -1000 }));
+  await stayQuiet('기간이 지난 통행첩이에요', 0);
+
+  const token = await insertPass();
+  const fix = await breakPass(token);
+  await openAndWait(page, token);
+  await expect(title).toHaveText('지금은 통행첩을 불러오지 못했어요');
+  await setExpiry(token, new Date(Date.now() - 1000));
+  await fix();
+  await page.clock.runFor(5000);
+  await stayQuiet('기간이 지난 통행첩이에요', 1);
+});
+
+test('AC-18 B4 종 시각이 지난 뒤 저절로 열린 통행첩은 소리를 내지 않는다', async ({ page }) => {
+  const rings = await countRings(page);
+  const token = await insertPass({ isDemo: false });
+  await page.clock.install({ time: at('23:00') });
+  await page.goto(`/p/${token}?demo=0`);
+  await turnOn(page);
+  const fix = await breakPass(token);
+  await page.reload();
+  await expect(page.getByTestId('pass-problem')).toBeVisible();
+  await page.getByRole('heading', { level: 1 }).click(); // 소리를 막아 둔 것이 아니다
+  await page.clock.setSystemTime(at('23:09'));
+  await fix();
+  await expect(async () => {
+    await goOnline(page);
+    await expect(words(page)).toHaveText('지금 일어나세요. 막차 23:28', { timeout: 1000 });
+  }).toPass();
+  await page.clock.runFor(3000);
+  await page.waitForTimeout(500);
+  expect(rings).toEqual({ sound: 0, vibrate: 0 });
+  await expect(bell(page)).toHaveAttribute('data-rung', 'false');
 });

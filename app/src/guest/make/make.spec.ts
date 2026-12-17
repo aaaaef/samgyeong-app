@@ -198,22 +198,110 @@ test('AC-18 503이면 5초 뒤 다시 보낸다', async ({ page }) => {
   expect(await count('passes', keyOf(sent[0]!))).toBe(1);
 });
 
-test('AC-18 다시 보내기는 5초·15초·60초 뒤에 하고, 그 뒤에는 기다린다', async ({ page }) => {
+test('AC-18 다시 보내기는 5초·15초·60초 뒤에 하고, 그 뒤로도 60초마다 같은 키로 보내 복구되면 하나만 저장한다', async ({ page }) => {
   const sent = watchPosts(page);
+  let down = true;
   await page.clock.install();
-  await page.route('**/api/passes', (route) => route.abort());
+  await page.route('**/api/passes', (route) =>
+    down
+      ? route.fulfill({ status: 503, json: { error: { code: 'unavailable', message: '' } } })
+      : route.continue(),
+  );
   await openMake(page, { demo: true, members: THREE });
   await page.getByTestId('make-pass').click();
   await expect(page.getByTestId('make-status')).toHaveAttribute('data-state', 'pending');
-  for (const [seconds, total] of [[5, 2], [15, 3], [60, 4]] as const) {
+  for (const [seconds, total] of [[5, 2], [15, 3], [60, 4], [60, 5], [60, 6], [60, 7]] as const) {
     await page.clock.runFor((seconds - 1) * 1000);
     expect(sent).toHaveLength(total - 1);
     await page.clock.runFor(1500);
     await expect.poll(() => sent.length).toBe(total);
     await page.waitForTimeout(100);
   }
-  await page.clock.runFor(120_000);
-  expect(sent).toHaveLength(4);
+  await expect(page.getByTestId('make-status')).toContainText(PENDING);
+
+  down = false;
+  await page.clock.runFor(60_000);
+  await expect(page.getByTestId('make-status')).toHaveAttribute('data-state', 'saved');
+  await page.clock.runFor(300_000); // 저장된 뒤에는 더 보내지 않는다
+  expect(sent).toHaveLength(8);
+  for (const s of sent) expect(s.body).toEqual(sent[0]!.body);
+  expect(await count('passes', keyOf(sent[0]!))).toBe(1);
+  await page.getByTestId('saved-link').click();
+  await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
+});
+
+test('AC-18 통신이 돌아오면 바로 보내고 간격을 처음부터 센다. 답을 기다리는 동안에는 또 보내지 않는다', async ({ page }) => {
+  const sent = watchPosts(page);
+  let answer = () => {};
+  let hold = false;
+  await page.clock.install();
+  await page.route('**/api/passes', async (route) => {
+    if (hold) await new Promise<void>((resolve) => (answer = resolve));
+    await route.abort();
+  });
+  const online = () => page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await openMake(page, { demo: true, members: THREE });
+  await page.getByTestId('make-pass').click();
+  await expect(page.getByTestId('make-status')).toHaveAttribute('data-state', 'pending');
+  for (const [seconds, total] of [[5, 2], [15, 3], [60, 4]] as const) {
+    await page.clock.runFor(seconds * 1000);
+    await expect.poll(() => sent.length).toBe(total);
+    await page.waitForTimeout(100);
+  }
+  hold = true;
+  await online();
+  await expect.poll(() => sent.length).toBe(5);
+  await online();
+  await page.clock.runFor(8000); // 답을 기다리는 한도(10초) 안이다
+  await page.waitForTimeout(100);
+  expect(sent).toHaveLength(5);
+  hold = false;
+  answer();
+  await page.waitForTimeout(100);
+  await page.clock.runFor(5000);
+  await expect.poll(() => sent.length).toBe(6);
+});
+
+test('AC-18 AC-29 기한이 지난 요청은 더 보내지 않고, 남은 요청은 60초 간격을 그대로 지킨다', async ({ page }) => {
+  const sent = watchPosts(page);
+  await page.clock.install();
+  await page.route('**/api/passes', (route) =>
+    route.fulfill({ status: 503, json: { error: { code: 'unavailable', message: '' } } }),
+  );
+  await page.goto('/make?demo=1');
+  // 앞의 것은 100초 뒤, 뒤의 것은 230초 뒤가 기한이다
+  const [first, second] = await page.evaluate(() => {
+    const items = [100, 230].map((left) => ({
+      kind: 'pass',
+      firstTriedAt: Date.now() - 24 * 3_600_000 + left * 1000,
+      request: {
+        idempotencyKey: crypto.randomUUID(),
+        hub: 'konkuk',
+        shopId: null,
+        serviceDate: '2026-12-18',
+        walkMin: 5,
+        members: ['daehwa'],
+        isDemo: true,
+      },
+    }));
+    localStorage.setItem('samgyeong.outbox.v1', JSON.stringify({ items, saved: [], lost: false }));
+    window.dispatchEvent(new Event('online'));
+    return items.map((i) => i.request.idempotencyKey);
+  });
+  const times = (key: string | undefined) => sent.filter((s) => keyOf(s) === key).length;
+  // 0초, 5초, 20초, 80초에 둘 다 보내고 140초, 200초에는 남은 것만 보낸다
+  for (const [seconds, a, b] of [[0, 1, 1], [5, 2, 2], [15, 3, 3], [60, 4, 4], [60, 4, 5], [60, 4, 6]] as const) {
+    if (seconds) {
+      await page.clock.runFor((seconds - 2) * 1000);
+      expect(times(second)).toBe(b - 1);
+      await page.clock.runFor(2000);
+    }
+    await expect.poll(() => [times(first), times(second)]).toEqual([a, b]);
+    await page.waitForTimeout(100);
+  }
+  await page.clock.runFor(600_000);
+  expect([times(first), times(second)]).toEqual([4, 6]);
+  await expect(page.getByText('저장하지 못한 통행첩이 있어요')).toBeVisible();
 });
 
 test('AC-18 저장된 뒤 응답만 잃어도, 앱을 다시 열면 처음 통행첩의 링크를 준다', async ({ page, context }) => {

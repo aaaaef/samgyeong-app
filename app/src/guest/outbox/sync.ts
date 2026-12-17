@@ -4,6 +4,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { realNow } from '@/contract/clock';
 import { KEYS, readStore, writeStore } from '@/contract/storage';
 import type { Pass } from '@/contract/types';
+import { retryDelay } from '../retry';
 import {
   addItem,
   deadline,
@@ -19,11 +20,9 @@ import { sendItem } from './send';
 
 /*
  * 저장하지 못한 요청을 다시 보낸다 (명세 7번). 서비스 워커가 아니라 열려 있는 화면이 한다.
- * 다시 보내는 때: 통신이 돌아왔을 때, 앱을 다시 열거나 다시 볼 때, 실패하고 5초·15초·60초 뒤.
+ * 다시 보내는 때: 통신이 돌아왔을 때, 앱을 다시 열거나 다시 볼 때, 실패하고 retryDelay만큼 뒤.
  * 기다리는 시간과 기한은 모두 실제 시각이다.
  */
-
-const DELAYS_MS = [5_000, 15_000, 60_000];
 
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
@@ -69,21 +68,19 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let step = 0;
 let running = false;
 
-function wait(): void {
+/** 목록이 남아 있으면 delay 뒤에 보낸다. 그 전에 기한이 되는 요청은 그때 빼고 남은 시간을 마저 기다린다 */
+function wait(delay = retryDelay(step++)): void {
   clearTimeout(timer);
   const { items } = parseBox(readRaw());
   if (items.length === 0) return;
   const now = realNow().getTime();
   const untilDeadline = Math.max(0, Math.min(...items.map(deadline)) - now);
-  // 세 번 다 실패하면 통신이 돌아오거나 화면을 다시 볼 때까지 기다린다. 기한이 되면 목록에서 뺀다
-  const delay = DELAYS_MS[step] ?? Infinity;
   if (delay < untilDeadline) {
-    step += 1;
     timer = setTimeout(flush, delay);
   } else {
     timer = setTimeout(() => {
       update((box) => prune(box, realNow().getTime()));
-      wait();
+      wait(delay - untilDeadline);
     }, untilDeadline);
   }
 }

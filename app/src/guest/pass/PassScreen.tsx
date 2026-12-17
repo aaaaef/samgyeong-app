@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import type { PassLookup, PassResponse } from '@/contract/api';
+import { useEffect, useRef, useState } from 'react';
+import type { PassLookup } from '@/contract/api';
 import { realNow, useDisplayNow } from '@/contract/clock';
-import type { ApiError } from '@/contract/types';
 import styles from '../guest.module.css';
 import { PassView } from './PassView';
+import { startReopening, type Reopening } from './reopen';
 
 type Problem = Exclude<PassLookup['status'], 'ok'>;
 
@@ -43,29 +43,25 @@ const WORDS: Record<Problem, { title: string; text: string }> = {
   },
   unavailable: {
     title: '지금은 통행첩을 불러오지 못했어요',
-    text: '통행첩은 그대로 있어요. 잠시 뒤 다시 시도해 주세요.',
+    text: '통행첩은 그대로 있어요. 누르지 않아도 저절로 다시 열어 볼게요.',
   },
 };
-
-async function lookUp(token: string): Promise<PassLookup> {
-  try {
-    const res = await fetch(`/api/passes/${encodeURIComponent(token)}`);
-    const body = (await res.json()) as Partial<PassResponse & ApiError>;
-    if (res.ok && body.pass) return { status: 'ok', pass: body.pass };
-    const code = body.error?.code;
-    return { status: code === 'not_found' || code === 'expired' ? code : 'unavailable' };
-  } catch {
-    return { status: 'unavailable' };
-  }
-}
 
 function PassProblem(props: { token: string; status: Problem; onFound(found: PassLookup): void }) {
   const { token, status, onFound } = props;
   const [busy, setBusy] = useState(false);
   const { title, text } = WORDS[status];
+  const reopening = useRef<Reopening | null>(null);
+  useEffect(() => {
+    if (status !== 'unavailable') return;
+    const started = startReopening(token, onFound);
+    reopening.current = started;
+    return started.stop;
+  }, [token, status, onFound]);
+  /** 누른 조회만 버튼에 나타낸다. 저절로 하는 조회는 화면을 바꾸지 않는다 */
   const retry = async () => {
     setBusy(true);
-    onFound(await lookUp(token));
+    await reopening.current?.now();
     setBusy(false);
   };
   return (

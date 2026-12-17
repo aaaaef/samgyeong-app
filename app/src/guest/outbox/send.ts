@@ -1,9 +1,7 @@
 import type { CreatePassRequest, PassResponse, ReturnRequest } from '@/contract/api';
 import type { ApiErrorCode, Pass } from '@/contract/types';
+import { TIMEOUT_MS } from '../retry';
 import type { OutboxItem } from './box';
-
-/** 서버는 DB를 최대 6초 기다린다. 그보다 길게 붙잡히면 통신 오류로 본다 */
-const TIMEOUT_MS = 10_000;
 
 export type SendResult =
   | { status: 'sent'; pass: Pass | null }

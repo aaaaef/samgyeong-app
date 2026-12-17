@@ -190,6 +190,21 @@ test('서버가 통행첩을 읽지 못하면 남겨 둔 사본을 보여 주고
   await fix();
 });
 
+test('AC-18 일시 오류였다가 저절로 열린 통행첩도 통신 없이 다시 열린다', async ({ page, context }) => {
+  const token = await insertPass();
+  const fix = await breakPass(token);
+  await page.goto(`/p/${token}`);
+  await expect(page.getByTestId('pass-problem')).toBeVisible();
+  await workerReady(page);
+  expect(await keptIn(page, 'samgyeong-passes')).toEqual([]);
+  await fix();
+  await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388', { timeout: 25_000 });
+  await passKept(page, token).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
+});
+
 test('새로 배포하면 저장된 옛 화면과 옛 파일을 모두 바꾼다', async ({ page, context }) => {
   const token = await insertPass();
   await page.goto(`/p/${token}`);
