@@ -1,6 +1,6 @@
 // S6·S7·S8 화면 검사. 행사 추천의 판정은 tests/acceptance/event.spec.ts가 한다.
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSideScroll, mockEmptyReports, watchErrors } from '../../tests/acceptance/helpers';
+import { expectNoSideScroll, lookFirst, mockEmptyReports, watchErrors } from '../../tests/acceptance/helpers';
 
 const SCREENS = ['/report/seoul', '/report/konkuk', '/about'];
 const ready = {
@@ -212,6 +212,7 @@ test('AC-25 S7에서 S6으로, 두 화면에서 S1과 S8로 간다', async ({ pa
   await page.goto('/report/konkuk?demo=1');
   await page.getByRole('link', { name: '서울 리포트' }).first().click();
   await expect(page).toHaveURL(/\/report\/seoul$/);
+  await lookFirst(page);
   await page.getByRole('link', { name: '건대 행사 시간' }).first().click();
   await expect(page).toHaveURL(/\/report\/konkuk$/);
   await page.getByRole('link', { name: '자료 기간과 출처 보기' }).click();

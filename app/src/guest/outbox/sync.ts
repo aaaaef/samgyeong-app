@@ -3,10 +3,11 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { realNow } from '@/contract/clock';
 import { KEYS, readStore, writeStore } from '@/contract/storage';
-import type { Pass } from '@/contract/types';
+import type { Pass, StationId } from '@/contract/types';
 import { retryDelay } from '../retry';
 import {
   addItem,
+  chooseSavedMe,
   deadline,
   EMPTY_BOX,
   parseBox,
@@ -57,9 +58,12 @@ export const markSeen = (token: string): void =>
       ? { ...box, saved: box.saved.map((s) => (s.token === token ? { ...s, seen: true } : s)) }
       : box,
   );
+/** 나중에 저장된 통행첩을 열어 '나는 누구'를 다시 골랐다 */
+export const noteMe = (token: string, me: StationId): void =>
+  update((box) => chooseSavedMe(box, token, me));
 /** 기다리던 화면을 떠난 뒤에 저장됐다. 어느 화면에서든 링크를 알린다 */
-export const noteSaved = (key: string, pass: Pass): void =>
-  update((box) => settleSent(box, key, pass));
+export const noteSaved = (key: string, pass: Pass, me: StationId): void =>
+  update((box) => settleSent(box, key, pass, me));
 /** 기다리던 화면을 떠난 뒤에 저장하지 못했고, 다시 보내지도 않는다 */
 export const noteLost = (): void => update((box) => (box.lost ? box : { ...box, lost: true }));
 export const dismissLost = (): void => update((box) => (box.lost ? { ...box, lost: false } : box));
@@ -95,7 +99,8 @@ async function flush(): Promise<void> {
       if (realNow().getTime() >= deadline(item)) continue;
       const result = await sendItem(item);
       const key = item.request.idempotencyKey;
-      if (result.status === 'sent') update((box) => settleSent(box, key, result.pass));
+      const me = item.kind === 'pass' ? item.me : undefined;
+      if (result.status === 'sent') update((box) => settleSent(box, key, result.pass, me));
       else if (result.status === 'rejected') update((box) => settleRejected(box, item));
       else if (result.offline) break; // 나머지도 닿지 않는다
     }

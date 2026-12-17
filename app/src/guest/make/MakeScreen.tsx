@@ -132,7 +132,7 @@ export function MakeScreen() {
     };
     const from = here.current;
     const sent = await sendPass(request);
-    const queued = sent.status === 'retry' && enqueue({ kind: 'pass', firstTriedAt, request });
+    const queued = sent.status === 'retry' && enqueue({ kind: 'pass', firstTriedAt, request, me: me.station });
     // 통행첩을 저장하지도, 목록에 넣지도 못했으면 다시 만들 것이므로 귀가 기록도 그때 보낸다
     if (consent && !demo && !shared && (sent.status === 'sent' || queued)) {
       setShared(true);
@@ -141,7 +141,7 @@ export function MakeScreen() {
 
     if (here.current !== from) {
       // 그사이 다른 화면으로 갔다. 끌고 오지 않고 알림으로 남긴다. 목록에 넣은 것은 저절로 알려진다
-      if (sent.status === 'sent' && sent.pass) noteSaved(request.idempotencyKey, sent.pass);
+      if (sent.status === 'sent' && sent.pass) noteSaved(request.idempotencyKey, sent.pass, me.station);
       else if (!queued) noteLost();
       busy.current = false;
       setSending(false);
@@ -176,7 +176,7 @@ export function MakeScreen() {
         bufferMin={BUFFER_MIN}
       />
 
-      <PeopleChoice people={people} me={me.station} onChoose={setPicked} />
+      <PeopleChoice people={people} me={me.station} disabled={sending} onChoose={setPicked} />
 
       <section className={styles.walk} aria-labelledby="walk-label">
         <h2 id="walk-label">역까지 걷는 시간</h2>

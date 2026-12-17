@@ -1,7 +1,7 @@
 import type { CreatePassRequest, ReturnRequest } from '@/contract/api';
-import { isHubId } from '@/contract/places';
+import { isHubId, isStationId } from '@/contract/places';
 import { serviceInstant } from '@/contract/serviceDay';
-import type { HubId, Pass } from '@/contract/types';
+import type { HubId, Pass, StationId } from '@/contract/types';
 
 /*
  * 보낼 목록의 모양과 규칙 (명세 7번). 저장소와 시각은 인자로만 받는다.
@@ -18,6 +18,8 @@ export interface PassItem {
   /** 처음 저장을 시도한 실제 시각. 시연 요청은 이때부터 24시간까지만 보낸다 */
   firstTriedAt: number;
   request: CreatePassRequest;
+  /** 만들 때 고른 '나는 누구'. 기기에만 둔다. 보내는 것은 request뿐이다. 옛 목록에는 없다 */
+  me?: StationId;
 }
 /** 통행첩과 이을 수 있는 값(시도한 시각, 통행첩의 키)을 함께 두지 않는다 */
 export interface ReturnItem {
@@ -32,6 +34,8 @@ export interface SavedPass {
   token: string;
   hub: HubId;
   expiresAt: string;
+  /** 이 통행첩에서 고른 '나는 누구'. 만들 때 고른 사람으로 시작한다 */
+  me?: StationId;
   /**
    * 링크를 열거나 닫아 더 알리지 않는다. 지우지 않고 남겨야, 이 통행첩을 기다리는
    * 다른 탭이 저장된 것을 저장하지 못한 것으로 잘못 알리지 않는다
@@ -66,6 +70,10 @@ const isSaved = (v: unknown): v is SavedPass =>
   isHubId(v.hub) &&
   typeof v.expiresAt === 'string';
 
+/** 모르는 역이면 고른 사람만 버린다. 통행첩은 그대로 보내고 연다 */
+const withMe = <T extends { me?: StationId }>({ me, ...rest }: T) =>
+  isStationId(me) ? { ...rest, me } : rest;
+
 /** 망가진 값은 버리고 읽을 수 있는 것만 남긴다 */
 export function parseBox(raw: string | null): Outbox {
   if (raw === null) return EMPTY_BOX;
@@ -73,9 +81,9 @@ export function parseBox(raw: string | null): Outbox {
     const v: unknown = JSON.parse(raw);
     if (!isObject(v)) return EMPTY_BOX;
     return {
-      items: Array.isArray(v.items) ? v.items.filter(isItem) : [],
+      items: Array.isArray(v.items) ? v.items.filter(isItem).map((i) => (i.kind === 'pass' ? withMe(i) : i)) : [],
       saved: Array.isArray(v.saved)
-        ? v.saved.filter(isSaved).map((s) => ({ ...s, seen: s.seen === true }))
+        ? v.saved.filter(isSaved).map((s) => ({ ...withMe(s), seen: s.seen === true }))
         : [],
       lost: v.lost === true,
     };
@@ -107,19 +115,33 @@ export const addItem = (box: Outbox, item: OutboxItem): Outbox | null =>
 const without = (box: Outbox, key: string): OutboxItem[] =>
   box.items.filter((i) => i.request.idempotencyKey !== key);
 
-/** 보내는 데 성공했다. 통행첩이면 링크를 남긴다 */
-export function settleSent(box: Outbox, key: string, pass: Pass | null): Outbox {
+/** 보내는 데 성공했다. 통행첩이면 링크와 만들 때 고른 사람을 남긴다 */
+export function settleSent(box: Outbox, key: string, pass: Pass | null, made?: StationId): Outbox {
   const items = without(box, key);
   if (!pass) return { ...box, items };
-  // 다른 탭이 같은 요청을 먼저 보내 이미 열어 봤을 수 있다
-  const seen = box.saved.some((s) => s.key === key && s.seen);
-  const saved = { key, token: pass.token, hub: pass.hub, expiresAt: pass.expiresAt, seen };
+  // 다른 탭이 같은 요청을 먼저 보내 이미 열어 보고 다른 사람을 골랐을 수 있다
+  const before = box.saved.find((s) => s.key === key);
+  const me = before?.me ?? made;
+  const saved: SavedPass = {
+    key,
+    token: pass.token,
+    hub: pass.hub,
+    expiresAt: pass.expiresAt,
+    ...(me && { me }),
+    seen: before?.seen === true,
+  };
   return {
     ...box,
     items,
     saved: [...box.saved.filter((s) => s.key !== key), saved].slice(-MAX_ITEMS),
   };
 }
+
+/** 이 통행첩에서 '나는 누구'를 다시 골랐다. 나중에 저장된 통행첩이 아니면 그대로 둔다 */
+export const chooseSavedMe = (box: Outbox, token: string, me: StationId): Outbox =>
+  box.saved.some((s) => s.token === token && s.me !== me)
+    ? { ...box, saved: box.saved.map((s) => (s.token === token ? { ...s, me } : s)) }
+    : box;
 
 /** 다시 보내도 소용없는 요청이라 버린다 */
 export const settleRejected = (box: Outbox, item: OutboxItem): Outbox => ({

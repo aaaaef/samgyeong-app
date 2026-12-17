@@ -274,8 +274,7 @@ function EventPlanner({ data }: { data: PublicData }) {
             type="button"
             className={styles.second}
             data-testid="undo-recommendation"
-            // 적용을 두 번 두드렸을 때 그 자리에 나타난 되돌리기가 눌리지 않게 한다
-            onClick={(e) => e.detail <= 1 && undo()}
+            onClick={undo}
           >
             {timeText(before)} 되돌리기
           </button>

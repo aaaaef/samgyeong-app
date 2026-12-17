@@ -33,10 +33,18 @@ export async function expectNoSideScroll(page: Page): Promise<void> {
   expect(overflow).toEqual([0, 0]);
 }
 
+/**
+ * 바뀐 화면을 보고 누르는 사람처럼 잠깐 쉰다. 같은 자리에 새로 들어온 버튼을 0.5초 안에 누르면
+ * 두 번 누르기로 보고 무시한다 (명세 6번)
+ */
+export const lookFirst = (page: Page): Promise<void> => page.waitForTimeout(600);
+
 /** 일반 모드에서 귀가역을 하나 더한다 */
 export async function addMember(page: Page, station: string): Promise<void> {
   const before = await page.getByTestId(/^member-\d+$/).count();
+  await lookFirst(page);
   await page.getByTestId('add-member').click();
+  await lookFirst(page);
   await page.getByTestId(`station-option-${station}`).click();
   await expect(page.getByTestId(/^member-\d+$/)).toHaveCount(before + 1);
 }

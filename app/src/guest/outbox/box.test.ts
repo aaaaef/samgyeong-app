@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addItem, deadline, EMPTY_BOX, MAX_ITEMS, parseBox, prune, settleRejected, settleSent, type Outbox, type PassItem, type ReturnItem } from './box';
+import { addItem, chooseSavedMe, deadline, EMPTY_BOX, MAX_ITEMS, parseBox, prune, settleRejected, settleSent, type Outbox, type PassItem, type ReturnItem } from './box';
 
 const HOUR = 3_600_000;
 const T0 = Date.parse('2026-12-17T21:00:00+09:00');
@@ -58,6 +58,25 @@ describe('보낼 목록', () => {
     const entry = { key: 'a', token: 't', hub: 'konkuk' as const, expiresAt: '2026-12-18T06:00:00+09:00', seen: true };
     const b = settleSent({ ...box(pass('a')), saved: [entry] }, 'a', entry as never);
     expect(b).toEqual({ ...EMPTY_BOX, saved: [entry] });
+  });
+
+  it('고른 사람은 저장된 통행첩으로 이어지고, 먼저 고른 사람을 덮어쓰지 않는다', () => {
+    const reply = { token: 't', hub: 'konkuk', expiresAt: '2026-12-18T06:00:00+09:00' } as never;
+    const b = settleSent(box({ ...pass('a'), me: 'bupyeong' }), 'a', reply, 'bupyeong');
+    expect(b.saved[0]!.me).toBe('bupyeong');
+    expect(parseBox(JSON.stringify(b))).toEqual(b);
+    const changed = chooseSavedMe(b, 't', 'seohyeon');
+    expect(changed.saved[0]!.me).toBe('seohyeon');
+    expect(settleSent(changed, 'a', reply, 'bupyeong').saved[0]!.me).toBe('seohyeon');
+    expect(chooseSavedMe(b, 'other', 'seohyeon')).toBe(b);
+  });
+
+  it('고른 사람이 없거나 모르는 역이어도 요청과 링크를 버리지 않는다', () => {
+    const link = { key: 'a', token: 't', hub: 'konkuk', expiresAt: '2026-12-18T06:00:00+09:00', seen: false };
+    const old = { items: [pass('b')], saved: [link], lost: false };
+    expect(parseBox(JSON.stringify(old))).toEqual(old);
+    const strange = { items: [{ ...pass('b'), me: 'nowhere' }], saved: [{ ...link, me: 3 }], lost: false };
+    expect(parseBox(JSON.stringify(strange))).toEqual(old);
   });
 
   it('거절된 통행첩만 알린다', () => {

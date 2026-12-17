@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sendPass, sendReturn } from './send';
+import { sendItem, sendPass, sendReturn } from './send';
 
 const request = {} as never;
 const reply = (status: number, body?: unknown) =>
@@ -18,6 +18,17 @@ describe('응답을 다루는 법', () => {
     }
     reply(204);
     expect(await sendReturn(request)).toEqual({ status: 'sent', pass: null });
+  });
+
+  it('고른 사람은 서버로 보내지 않는다', async () => {
+    const bodies: unknown[] = [];
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(init.body as string));
+      return new Response(JSON.stringify({ pass }), { status: 201 });
+    });
+    const request = { idempotencyKey: 'a', members: ['daehwa', 'bupyeong'] } as never;
+    await sendItem({ kind: 'pass', firstTriedAt: 0, request, me: 'bupyeong' });
+    expect(bodies).toEqual([request]);
   });
 
   it('400·409·422는 다시 보내지 않는다', async () => {

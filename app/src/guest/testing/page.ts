@@ -18,6 +18,12 @@ export async function openMake(
   await expect(page.getByTestId('make-pass')).toBeEnabled();
 }
 
+/**
+ * 바뀐 화면을 보고 누르는 사람처럼 잠깐 쉰다. 같은 자리에 새로 들어온 버튼을 0.5초 안에 누르면
+ * 두 번 누르기로 보고 무시한다 (명세 6번)
+ */
+export const lookFirst = (page: Page): Promise<void> => page.waitForTimeout(600);
+
 export async function makePass(page: Page): Promise<string> {
   await page.getByTestId('make-pass').click();
   await page.waitForURL(/\/p\/[\w-]{22}$/);

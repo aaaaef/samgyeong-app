@@ -11,7 +11,7 @@ import { usePublicBaseUrl } from '@/shared/usePublicBaseUrl';
 import { BellIcon } from '../BellIcon';
 import { copyText } from '../device';
 import styles from '../guest.module.css';
-import { markSeen } from '../outbox/sync';
+import { markSeen, noteMe, useOutbox } from '../outbox/sync';
 import { PeopleChoice } from '../PeopleChoice';
 import { PlaceCard } from '../PlaceCard';
 import { durationText, instantText, peopleOf, shareText, timeText, type Person } from '../text';
@@ -48,6 +48,7 @@ export function PassView({ pass }: { pass: Pass }) {
   const { table } = useTimetable();
   const base = usePublicBaseUrl();
   const store = useBellStore();
+  const { saved } = useOutbox();
   const [message, setMessage] = useState('');
   /** 복사도 되지 않을 때 길게 눌러 복사하도록 보여 주는 주소 */
   const [shownUrl, setShownUrl] = useState<string | null>(null);
@@ -65,7 +66,10 @@ export function PassView({ pass }: { pass: Pass }) {
   }, [token]);
 
   const people = peopleOf(pass.members);
-  const picked = [store.bell, store.me].find((w) => w?.token === token)?.station;
+  // 나중에 저장된 통행첩은 만들 때 고른 사람으로 연다. 이 화면에서 고른 사람과 켜 둔 종이 먼저다
+  const picked =
+    [store.bell, store.me].find((w) => w?.token === token)?.station ??
+    saved.find((s) => s.token === token)?.me;
   const me = people.find((p) => p.station === picked) ?? people[0]!;
   const nowMin = now && clockMatches ? minutesSince(pass.serviceDate, now) : null;
   const stateOf = (p: Person) =>
@@ -81,6 +85,7 @@ export function PassView({ pass }: { pass: Pass }) {
 
   const choose = (station: StationId) => {
     const next = people.find((p) => p.station === station)!;
+    noteMe(token, station);
     // 켜 둔 종은 나를 따라온다. 이미 시각이 지난 사람으로 바꾸면 끈다
     if (armed && ahead(stateOf(next))) return turnOnBell({ token, station });
     if (store.bell?.token === token) turnOffBell();

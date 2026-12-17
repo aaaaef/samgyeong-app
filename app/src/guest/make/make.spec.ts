@@ -1,8 +1,8 @@
 // S2 통행첩 만들기와 보낼 목록 (명세 S2, 7번)
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { addMember, expectNoSideScroll, watchErrors } from '../../../tests/acceptance/helpers';
 import { closeDb, count, expiryOf } from '../testing/db';
-import { makePass, openMake, watchPosts } from '../testing/page';
+import { lookFirst, makePass, openMake, watchPosts } from '../testing/page';
 
 test.afterAll(closeDb);
 
@@ -14,10 +14,12 @@ test('AC-20 가입 없이 새 창에서 S1 → S2 → S3까지 간다', async ({
   const errors = watchErrors(page);
   await page.goto('/?demo=1');
   await page.getByTestId('demo-add-seohyeon').click();
+  await lookFirst(page);
   await page.getByRole('link', { name: '통행첩 만들기' }).click();
   await expect(page).toHaveURL(/\/make\?hub=konkuk$/);
   await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
   await expectNoSideScroll(page);
+  await lookFirst(page);
   await makePass(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('건대입구에서 만나요');
   await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
@@ -170,6 +172,7 @@ test('AC-18 통신이 끊겨도 같은 키로 다시 보내 하나만 저장하�
 
   down = false;
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await lookFirst(page);
   await page.getByTestId('saved-link').click();
   await page.waitForURL(/\/p\//);
   await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
@@ -440,8 +443,8 @@ test('AC-16 귀가 기록을 처음 보낼 때도, 통행첩 화면에서 다시
   await expect.poll(() => posts('/api/returns').length).toBe(2);
   expect(posts('/api/returns')[1]!.from).toMatch(/^\/p\//);
 
-  // 이 방법으로 Referer가 보이는지 먼저 확인한다
-  await page.evaluate(() => fetch('/api/report/seoul'));
+  // 이 방법으로 Referer가 보이는지 먼저 확인한다. 화면은 늘 no-referrer라 이 요청에서만 보내게 한다
+  await page.evaluate(() => fetch('/api/report/seoul', { referrerPolicy: 'unsafe-url' }));
   await expect.poll(() => posts('/api/report/seoul').length).toBe(1);
   expect(posts('/api/report/seoul')[0]!.referer).toBeTruthy();
   for (const s of [...posts('/api/returns'), ...posts('/api/passes')]) {
@@ -554,4 +557,139 @@ test('보내는 중에 다른 화면으로 나가면 끌고 오지 않고 저장
   expect(new URL(page.url()).pathname).toBe('/');
   await page.getByTestId('outbox-link').click();
   await expect(page.getByTestId('group-leave')).toHaveAttribute('data-min', '1388');
+});
+
+/** 통행첩 만들기를 눌렀지만 바로 저장되지 않아 보낼 목록에 남은 상태까지 간다 */
+async function makeLater(page: Page, station: string): Promise<{ recover(): Promise<void> }> {
+  let down = true;
+  await page.route('**/api/passes', (route) => (down ? route.abort() : route.continue()));
+  await openMake(page, { demo: true, members: THREE });
+  await page.getByTestId(`person-${station}`).click();
+  await lookFirst(page);
+  await page.getByTestId('make-pass').click();
+  await expect(page.getByTestId('make-status')).toHaveAttribute('data-state', 'pending');
+  return {
+    async recover() {
+      down = false;
+      await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    },
+  };
+}
+const radio = (page: Page, station: string) =>
+  page.getByTestId(`person-${station}`).getByRole('radio');
+
+test("나중에 저장된 통행첩도 '통행첩 보기'로 열면 만들 때 고른 사람이고, 서버에는 보내지 않는다", async ({ page }) => {
+  const sent = watchPosts(page);
+  const { recover } = await makeLater(page, 'bupyeong');
+  await recover();
+  await lookFirst(page);
+  await page.getByTestId('saved-link').click();
+  await page.waitForURL(/\/p\//);
+  await expect(radio(page, 'bupyeong')).toBeChecked();
+  await page.reload();
+  await expect(radio(page, 'bupyeong')).toBeChecked();
+
+  expect(sent.length).toBeGreaterThan(1);
+  for (const s of sent) {
+    expect(Object.keys(s.body).sort()).toEqual(
+      ['hub', 'idempotencyKey', 'isDemo', 'members', 'serviceDate', 'shopId', 'walkMin'],
+    );
+  }
+});
+
+test('나중에 저장된 통행첩을 다른 화면의 알림으로 열어도 만들 때 고른 사람이고, 다시 고르면 그 사람이 남는다', async ({ page }) => {
+  // 다른 통행첩에 켜 둔 종은 그대로 있어야 한다
+  const bell = { token: 'A'.repeat(22), station: 'daehwa', rung: false };
+  await page.addInitScript((kept) => {
+    if (localStorage.getItem('samgyeong.bell.v1') === null) {
+      localStorage.setItem('samgyeong.bell.v1', JSON.stringify({ me: null, bell: kept }));
+    }
+  }, bell);
+  const keptBell = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('samgyeong.bell.v1')!).bell);
+
+  const { recover } = await makeLater(page, 'bupyeong');
+  await recover();
+  await expect(page.getByTestId('make-status')).toHaveAttribute('data-state', 'saved');
+  await page.goto('/about');
+  await page.getByTestId('outbox-link').click();
+  await page.waitForURL(/\/p\//);
+  const url = page.url();
+  await expect(radio(page, 'bupyeong')).toBeChecked();
+  await page.reload();
+  await expect(radio(page, 'bupyeong')).toBeChecked();
+  expect(await keptBell()).toEqual(bell);
+
+  await page.getByTestId('person-seohyeon').click();
+  await expect(radio(page, 'seohyeon')).toBeChecked();
+  await page.reload();
+  await expect(radio(page, 'seohyeon')).toBeChecked();
+  expect(await keptBell()).toEqual(bell);
+
+  // 그사이 다른 통행첩에서 나를 골라도 이 통행첩의 선택은 처음 것으로 돌아가지 않는다
+  await page.goto('/make?hub=hongdae');
+  await page.getByTestId('person-daehwa').click();
+  await lookFirst(page);
+  await makePass(page);
+  await page.goto(url);
+  await expect(radio(page, 'seohyeon')).toBeChecked();
+});
+
+test('다른 화면으로 간 뒤에 저장된 통행첩도 만들 때 고른 사람으로 열린다', async ({ page }) => {
+  const { recover } = await makeLater(page, 'bupyeong');
+  await page.goto('/about');
+  await expect(page.getByTestId('outbox-pending')).toBeVisible();
+  await recover();
+  await page.getByTestId('outbox-link').click();
+  await page.waitForURL(/\/p\//);
+  await expect(radio(page, 'bupyeong')).toBeChecked();
+});
+
+test('보내는 중에 나간 통행첩도 만들 때 고른 사람으로 열리고, 보내는 동안에는 사람을 바꿀 수 없다', async ({ page }) => {
+  let answer: (() => void) | undefined;
+  await page.route('**/api/passes', async (route) => {
+    await new Promise<void>((r) => (answer = r));
+    await route.continue();
+  });
+  await openMake(page, { demo: true, members: THREE });
+  await page.getByTestId('person-bupyeong').click();
+  await lookFirst(page);
+  await page.getByTestId('make-pass').click();
+  await expect.poll(() => answer !== undefined).toBe(true);
+  for (const s of THREE) await expect(radio(page, s)).toBeDisabled();
+  await page.getByTestId('person-seohyeon').click({ force: true });
+  await expect(radio(page, 'bupyeong')).toBeChecked();
+
+  await page.getByRole('link', { name: '삼경' }).first().click();
+  await expect(page.getByTestId('top-hub')).toBeVisible();
+  answer!();
+  await expect(page.getByTestId('outbox-link')).toBeVisible();
+  await lookFirst(page);
+  await page.getByTestId('outbox-link').click();
+  await page.waitForURL(/\/p\//);
+  await expect(radio(page, 'bupyeong')).toBeChecked();
+});
+
+test('고른 사람이 적히지 않은 옛 보낼 목록도 그대로 보내고 연다', async ({ page }) => {
+  const sent = watchPosts(page);
+  await page.goto('/about?demo=1');
+  const key = await page.evaluate(() => {
+    const request = {
+      idempotencyKey: crypto.randomUUID(),
+      hub: 'konkuk',
+      shopId: null,
+      serviceDate: '2026-12-18',
+      walkMin: 5,
+      members: ['seohyeon', 'daehwa'],
+      isDemo: true,
+    };
+    const items = [{ kind: 'pass', firstTriedAt: Date.now(), request }];
+    localStorage.setItem('samgyeong.outbox.v1', JSON.stringify({ items, saved: [], lost: false }));
+    window.dispatchEvent(new Event('online'));
+    return request.idempotencyKey;
+  });
+  await page.getByTestId('outbox-link').click();
+  await page.waitForURL(/\/p\//);
+  await expect(radio(page, 'daehwa')).toBeChecked();
+  expect(sent.map(keyOf)).toEqual([key]);
 });

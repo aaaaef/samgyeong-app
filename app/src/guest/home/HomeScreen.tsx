@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isWeekdayService } from '@/contract/calendar';
 import { useDisplayNow } from '@/contract/clock';
 import {
@@ -82,11 +82,6 @@ export function HomeScreen() {
   const changeWalk = (step: number) =>
     setParty((latest: Party) => ({ ...latest, walkMin: latest.walkMin + step }));
 
-  // 버튼을 두 번 두드렸을 때 그 자리에 새로 나타난 링크가 열리지 않게 한다
-  const ignoreDoubleTap = (e: MouseEvent) => {
-    if (e.detail > 1 && (e.target as Element).closest('a')) e.preventDefault();
-  };
-
   const count = members.length;
   const full = count >= MAX_MEMBERS;
   const top = results?.[0]?.rank === 1 ? results[0] : null;
@@ -125,7 +120,7 @@ export function HomeScreen() {
   );
 
   return (
-    <div className={styles.home} onClickCapture={ignoreDoubleTap}>
+    <div className={styles.home}>
       <header className={styles.head}>
         <div className={styles.brand}>
           <p>
@@ -164,7 +159,7 @@ export function HomeScreen() {
         {ready && count > 0 && (
           <ul className={styles.party} aria-label="함께 만날 사람">
             {members.map((station, i) => (
-              <li key={i} data-testid={`member-${i}`}>
+              <li key={`${station}-${members.slice(i).filter((s) => s === station).length}`} data-testid={`member-${i}`}>
                 {stationName(station)}행
                 <button
                   type="button"

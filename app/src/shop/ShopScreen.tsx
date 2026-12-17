@@ -82,7 +82,7 @@ function Seat({ shop }: { shop: Shop }) {
       {ready && count > 0 && (
         <ul className={styles.party} aria-label="함께 있는 사람">
           {members.map((station, i) => (
-            <li key={i} data-testid={`member-${i}`}>
+            <li key={`${station}-${members.slice(i).filter((s) => s === station).length}`} data-testid={`member-${i}`}>
               {stationName(station)}행
               <button
                 type="button"

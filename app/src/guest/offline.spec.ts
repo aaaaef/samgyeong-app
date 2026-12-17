@@ -1,7 +1,7 @@
 // 통신이 끊겼을 때 (명세 7번). 서비스 워커는 이 파일에서만 켠다
 import { expect, test, type Page } from '@playwright/test';
 import { breakPass, closeDb, count, insertPass, setExpiry } from './testing/db';
-import { makePass, openMake, watchPosts } from './testing/page';
+import { lookFirst, makePass, openMake, watchPosts } from './testing/page';
 
 test.use({ serviceWorkers: 'allow' });
 test.afterAll(closeDb);
@@ -98,7 +98,9 @@ test('AC-18 통신 없이 S1에서 S2로 가서 만든 통행첩이 연결된 �
   await context.setOffline(true);
   await page.reload();
   await page.getByTestId('demo-add-seohyeon').click();
+  await lookFirst(page);
   await page.getByRole('link', { name: '통행첩 만들기' }).click();
+  await lookFirst(page);
   await page.getByTestId('make-pass').click();
   await expect(page.getByTestId('make-status')).toHaveAttribute('data-state', 'pending');
   await page.goto('/');
