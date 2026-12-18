@@ -4,12 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isWeekdayService } from '@/contract/calendar';
 import { useDisplayNow } from '@/contract/clock';
-import {
-  KONKUK_REPORT_HREF,
-  makeHref,
-  SEOUL_REPORT_HREF,
-  shopPreviewHref,
-} from '@/contract/links';
+import { makeHref } from '@/contract/links';
 import { DEMO_PARTY, resetDemoExample, useParty, type Party } from '@/contract/party';
 import {
   BUFFER_MIN,
@@ -139,32 +134,6 @@ export function HomeScreen() {
     </button>
   );
 
-  const example = (
-    <button
-      key="example"
-      type="button"
-      className={styles.second}
-      onClick={() => editMembers(() => [...DEMO_PARTY.members])}
-    >
-      예시로 보기
-    </button>
-  );
-
-  // 시연 모드에서만 보인다 (명세 S1)
-  const elsewhere = demo && (
-    <nav className={styles.more} aria-label="다른 화면">
-      <Link href={shopPreviewHref('konkuk-a')} data-testid="try-shop">
-        가게 체험 <small>시연용</small>
-      </Link>
-      <Link href={KONKUK_REPORT_HREF} data-testid="open-konkuk-report">
-        행사 시간 비교
-      </Link>
-      <Link href={SEOUL_REPORT_HREF} data-testid="open-seoul-report">
-        서울 리포트
-      </Link>
-    </nav>
-  );
-
   return (
     <div ref={root} className={styles.home}>
       {intro > 0 && <Intro key={intro} scene={scene} onDone={() => setIntro(0)} />}
@@ -265,8 +234,6 @@ export function HomeScreen() {
 
       {ready && table && results && <BasisNote demo={demo} table={table} late={false} />}
 
-      {count > 1 && elsewhere}
-
       {results && (
         <section className={styles.compare} aria-labelledby="compare-title">
           <div className={styles.compareHead}>
@@ -307,13 +274,11 @@ export function HomeScreen() {
       )}
 
       {ready && table && results && <BasisNote demo={demo} table={table} late />}
-      {count === 1 && elsewhere}
 
       {planning && (
         <>
           <div className={styles.planning}>
             {addMember(styles.main, '우리 모임 장소 찾기')}
-            {example}
           </div>
           <p className={styles.shopGuide}>
             <strong>이미 가게에 계신가요?</strong> 테이블의 삼경 QR을 찍어 주세요.
@@ -325,7 +290,6 @@ export function HomeScreen() {
         <div className={styles.bar}>
           {full && <p id="full-note">4명까지 비교할 수 있어요</p>}
           <div>
-            {count === 0 && example}
             {count === 0
               ? addMember(styles.main, '귀가역 고르기')
               : addMember(count === 1 ? styles.main : styles.second, '친구 한 명 더하기')}
@@ -351,8 +315,6 @@ export function HomeScreen() {
           </div>
         </div>
       )}
-
-      {count === 0 && elsewhere}
 
       {picking && (
         <StationPicker

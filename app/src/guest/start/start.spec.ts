@@ -1,19 +1,26 @@
 // 대문 /start (명세 '대문')
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoSideScroll, mockEmptyReports, watchErrors } from '../../../tests/acceptance/helpers';
-import { KONKUK_REPORT_HREF, SEOUL_REPORT_HREF, START_HREF } from '../../contract/links';
+import { KONKUK_REPORT_HREF, SEOUL_REPORT_HREF, shopPreviewHref, START_HREF } from '../../contract/links';
 
 const enter = (page: Page) => page.getByTestId('start-enter');
 const owner = (page: Page) => page.getByTestId('start-owner');
 const city = (page: Page) => page.getByTestId('start-city');
+const shop = (page: Page) => page.getByTestId('start-shop');
 const path = (page: Page) => new URL(page.url()).pathname;
 
-/** 대문을 열고 화면 코드가 움직일 때까지 기다린다. 그림은 화면 코드가 짓는다 */
-async function open(page: Page, demo: 0 | 1 = 1, settle = true): Promise<void> {
+/**
+ * 대문을 열고 화면 코드가 움직일 때까지 기다린다. 그림은 화면 코드가 짓는다.
+ * 시연 모드는 S1을 먼저 열어 예시 일행(대화·부평)을 넣어 둔다. 대문은 이미 있는 일행을 건드리지 않는다.
+ * fresh면 대문부터 연다. 그러면 S1은 빈 일행으로 시작한다.
+ */
+async function open(page: Page, demo: 0 | 1 = 1, fresh = false): Promise<void> {
+  if (demo === 1 && !fresh) {
+    await page.goto('/?demo=1');
+    await expect(page.getByTestId('top-hub')).toBeVisible();
+  }
   await page.goto(`${START_HREF}?demo=${demo}`);
   await expect(page.locator('main .jg-hit').first()).toBeAttached();
-  // 탭에서 처음 열면 인트로가 1.9초 돈다. 자리를 재는 검사는 끝난 뒤에 본다
-  if (settle) await expect(page.getByTestId('intro')).toHaveCount(0, { timeout: 4000 });
   // 대문에는 시연 막대를 보이지 않는다
   await expect(page.getByTestId('demo-bar')).toBeHidden();
 }
@@ -30,7 +37,7 @@ async function center(page: Page, selector: string): Promise<{ x: number; y: num
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test('보이는 것: 로고와 三更, 한 줄, 안내, 버튼 둘. 가게 체험과 기준 안내는 없다', async ({ page }) => {
+test('보이는 것: 로고와 三更, 한 줄, 안내, 버튼 셋. 기준 안내는 없다', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/삼경\s*三更/);
@@ -41,7 +48,8 @@ test('보이는 것: 로고와 三更, 한 줄, 안내, 버튼 둘. 가게 체�
   await expect(owner(page)).toHaveAttribute('href', KONKUK_REPORT_HREF);
   await expect(city(page)).toHaveText('서울시용 · 서울 리포트');
   await expect(city(page)).toHaveAttribute('href', SEOUL_REPORT_HREF);
-  await expect(page.getByTestId('try-shop')).toHaveCount(0);
+  await expect(shop(page)).toHaveText('가게에 있다면 · 테이블 QR 체험 (시연용)');
+  await expect(shop(page)).toHaveAttribute('href', shopPreviewHref('konkuk-a'));
   await expect(page.getByTestId('timetable-note')).toHaveCount(0);
   // 그림은 장식이다
   expect(await page.locator('main .jg-hit').first().evaluate((el) => el.closest('[aria-hidden="true"]') !== null)).toBe(true);
@@ -80,7 +88,7 @@ test('시연 막대는 대문에서 안 보이고 손님 화면으로 들어가�
   await expect(page.getByTestId('demo-bar')).toBeVisible();
 });
 
-test('작은 버튼 둘은 각 리포트로 간다', async ({ page }) => {
+test('리포트 버튼 둘은 각 리포트로 간다', async ({ page }) => {
   const errors = watchErrors(page);
   await mockEmptyReports(page);
   await open(page);
@@ -105,7 +113,7 @@ for (const [width, height] of [
     for (const demo of [1, 0] as const) {
       await open(page, demo);
       await expectNoSideScroll(page);
-      for (const link of [enter(page), owner(page), city(page)]) {
+      for (const link of [enter(page), shop(page), owner(page), city(page)]) {
         const box = (await link.boundingBox())!;
         expect(box.height).toBeGreaterThanOrEqual(44);
         expect(box.width).toBeGreaterThanOrEqual(44);
@@ -113,6 +121,7 @@ for (const [width, height] of [
         expect(box.x + box.width).toBeLessThanOrEqual(width);
       }
       // 버튼과 출처 링크는 화면을 덮는 링크에 가리지 않는다
+      await shop(page).click({ trial: true, timeout: 5_000 });
       await owner(page).click({ trial: true, timeout: 5_000 });
       await city(page).click({ trial: true, timeout: 5_000 });
       await page.getByRole('link', { name: '자료 출처와 계산 방법' }).click({ trial: true, timeout: 5_000 });
@@ -128,7 +137,9 @@ for (const [width, height] of [
         return {
           tops: rows.map((r) => r.top),
           bottoms: rows.map((r) => r.bottom),
-          doorGap: doors[1]!.left - doors[0]!.right,
+          // 가게 버튼이 한 줄을 쓰고 그 아래에 두 버튼이 나란히 있다
+          doorRowGap: doors[1]!.top - doors[0]!.bottom,
+          doorGap: doors[2]!.left - doors[1]!.right,
           gateBottom: gate.getBoundingClientRect().bottom,
           footerTop: document.querySelector('footer')!.getBoundingClientRect().top,
           pageScroll: document.documentElement.scrollHeight - window.innerHeight,
@@ -138,6 +149,7 @@ for (const [width, height] of [
       for (let i = 1; i < layout.tops.length; i++) {
         expect(layout.tops[i]!, `${i}번째 줄`).toBeGreaterThanOrEqual(layout.bottoms[i - 1]! - 0.5);
       }
+      expect(layout.doorRowGap).toBeGreaterThanOrEqual(4);
       expect(layout.doorGap).toBeGreaterThanOrEqual(4);
       expect(layout.spill).toBe(0);
       // 대문이 출처 링크 바로 위까지 차고, 한 화면에 다 들어온다
@@ -234,10 +246,13 @@ test('키보드와 화면 읽기로도 들어간다', async ({ page }) => {
   // 초점이 눈에 보인다
   expect(await enter(page).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
   await page.keyboard.press('Tab');
+  expect(await focused()).toBe('start-shop');
+  await page.keyboard.press('Tab');
   expect(await focused()).toBe('start-owner');
   await page.keyboard.press('Tab');
   expect(await focused()).toBe('start-city');
 
+  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   expect(await focused()).toBe('start-enter');
@@ -251,46 +266,74 @@ test('키보드와 화면 읽기로도 들어간다', async ({ page }) => {
   await expect(page).toHaveURL(/\/report\/konkuk$/);
 });
 
-test('대문을 처음 열면 인트로를 한 번 틀고, 손님 화면으로 가면 다시 틀지 않는다', async ({ page }) => {
+test('가게에 있다면 버튼은 가게 A 체험으로 가고 QR 집계에 들어가지 않는 주소다', async ({ page }) => {
   const errors = watchErrors(page);
-  // 인트로가 새로 나올 때마다 센다
+  await open(page);
+  const at = await center(page, '[data-testid=start-shop]');
+  expect(await linkAt(page, at.x, at.y)).toBe('start-shop');
+  await shop(page).click();
+  await expect(page).toHaveURL(/\/s\/konkuk-a\?demo=1&entry=preview$/);
+  await expect(page.getByTestId('shop-name')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('시연 모드에서 대문으로 처음 들어오면 예시 없이 빈 첫 화면에서 시작하고, 예시 처음부터로 예시를 넣는다', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, 1, true);
+  await enter(page).click();
+  await expect(page.getByRole('button', { name: '귀가역 고르기' })).toBeVisible();
+  await expect(page.getByTestId(/^member-\d+$/)).toHaveCount(0);
+  await expect(page.getByTestId('top-hub')).toHaveCount(0);
+  // 새로고침해도 예시가 들어오지 않는다
+  await page.reload();
+  await expect(page.getByRole('button', { name: '귀가역 고르기' })).toBeVisible();
+  await expect(page.getByTestId(/^member-\d+$/)).toHaveCount(0);
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: '예시 처음부터' }).click();
+  await expect(page.getByTestId(/^member-\d+$/)).toHaveCount(2);
+  await expect(page.getByTestId('top-hub')).toHaveAttribute('data-hub', 'hongdae');
+  await expect(page.getByTestId('demo-add-seohyeon')).toBeVisible();
+  // 일행이 생긴 뒤에는 대문을 다녀와도 그대로다
+  await page.goto(`${START_HREF}?demo=1`);
+  await enter(page).click();
+  await expect(page.getByTestId(/^member-\d+$/)).toHaveCount(2);
+  expect(errors).toEqual([]);
+});
+
+test('대문에서는 인트로를 틀지 않고, 누르고 손님 화면으로 넘어갈 때 한 번 튼다', async ({ page }) => {
+  const errors = watchErrors(page);
+  // 인트로가 잠깐이라도 나오면 적어 둔다
   await page.addInitScript(() => {
     const w = window as unknown as { introSeen: number };
     w.introSeen = 0;
-    let shown = false;
     new MutationObserver(() => {
-      const now = document.querySelector('[data-testid="intro"]') !== null;
-      if (now && !shown) w.introSeen += 1;
-      shown = now;
+      if (document.querySelector('[data-testid="intro"]')) w.introSeen += 1;
     }).observe(document, { childList: true, subtree: true });
   });
   const introSeen = () => page.evaluate(() => (window as unknown as { introSeen: number }).introSeen);
 
-  await open(page, 1, false);
-  // 인트로는 누르기를 막지 않는다
-  await expect(page.getByTestId('intro')).toBeVisible();
-  expect(await linkAt(page, 180, 300)).toBe('start-enter');
-  await expect(page.getByTestId('intro')).toHaveCount(0, { timeout: 4000 });
-  expect(await introSeen()).toBe(1);
-  await enter(page).click();
-  await expect(page.getByTestId('top-hub')).toBeVisible();
-  expect(path(page)).toBe('/');
+  await open(page, 1, true);
   await page.waitForTimeout(500);
-  expect(await introSeen()).toBe(1);
-  // 같은 문서 안에서 옮겨 왔다. 문서를 새로 열었다면 세던 값이 사라진다
+  expect(await introSeen()).toBe(0);
+  await enter(page).click();
+  await expect(page.getByTestId('intro')).toBeVisible();
+  expect(path(page)).toBe('/');
+  // 같은 문서 안에서 옮겨 왔다
   expect(await page.evaluate(() => performance.getEntriesByType('navigation')[0]!.name)).toContain(START_HREF);
+  // 인트로는 누르기를 막지 않고 1.9초 뒤에 사라진다
+  await expect(page.getByTestId('add-member')).toBeVisible();
+  await expect(page.getByTestId('intro')).toHaveCount(0, { timeout: 4_000 });
 
-  // 새로고침하거나 대문으로 돌아갔다 와도 틀지 않는다
+  // 새로고침하거나 대문으로 돌아갔다 와도 다시 틀지 않는다
   await page.reload();
-  await expect(page.getByTestId('top-hub')).toBeVisible();
+  await expect(page.getByTestId('add-member')).toBeVisible();
   await page.waitForTimeout(300);
   expect(await introSeen()).toBe(0);
   await page.goBack();
   await expect(enter(page)).toBeVisible();
   await page.waitForTimeout(600);
-  expect(await introSeen()).toBe(0);
   await enter(page).click();
-  await expect(page.getByTestId('top-hub')).toBeVisible();
+  await expect(page.getByTestId('add-member')).toBeVisible();
   await page.waitForTimeout(300);
   expect(await introSeen()).toBe(0);
   // 다시 보기 버튼은 그대로 된다

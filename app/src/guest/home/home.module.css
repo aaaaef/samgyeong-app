@@ -725,32 +725,6 @@
 
 /* ---- 다른 화면 ---- */
 
-.more {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-size: 14px;
-}
-
-.more a {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 44px;
-  min-height: 44px;
-  color: var(--pearl);
-  text-underline-offset: 4px;
-  white-space: nowrap;
-}
-
-.more small {
-  padding: 0 5px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  color: var(--dim);
-  font-size: 12px;
-}
-
 /* ---- 동네 순위 ---- */
 
 .compare {

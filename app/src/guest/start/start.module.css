@@ -25,11 +25,6 @@
   touch-action: manipulation;
 }
 
-/* 인트로를 감싸는 틀. 상자를 만들지 않는다 */
-.introHost {
-  display: contents;
-}
-
 .name {
   margin-top: auto;
 }
@@ -121,6 +116,15 @@
   font-weight: 600;
   line-height: 1.35;
   text-decoration: none;
+}
+
+/* 가게에 있는 손님의 문. 한 줄로 길게 둔다 */
+.wide {
+  flex-direction: row;
+  grid-column: 1 / -1;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
 }
 
 .who {

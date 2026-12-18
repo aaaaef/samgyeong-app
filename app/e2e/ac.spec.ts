@@ -10,11 +10,11 @@ test.afterAll(closeDb);
 const scans = async (ids: string[]) =>
   (await rows('select count(*)::int as n from qr_events where scan_id = any($1::uuid[])', [ids]))[0]!.n;
 
-test('AC-25 한 기기로 S1 → 가게 체험 → 행사 비교 → 서울 리포트까지 가고 QR 기록이 DB에 없다', async ({ page }) => {
+test('AC-25 한 기기로 대문 → 가게 체험 → 행사 비교 → 서울 리포트까지 가고 QR 기록이 DB에 없다', async ({ page }) => {
   const sent: string[] = [];
   page.on('request', (r) => r.url().endsWith('/api/qr') && sent.push(r.postData()!));
-  await page.goto('/?demo=1');
-  await tap(page.getByRole('link', { name: /가게 체험/ }));
+  await page.goto('/start?demo=1');
+  await tap(page.getByRole('link', { name: /테이블 QR 체험/ }));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SHOPS['konkuk-a'].name);
   await tap(page.getByRole('link', { name: '건대 행사 시간 비교' }));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/20분 행사/);

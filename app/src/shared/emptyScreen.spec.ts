@@ -33,8 +33,8 @@ function watchDocuments(page: Page): { count: number } {
 
 const MOVES = [
   ['S1→S2', '/?demo=1', 'a:text-is("통행첩 만들기")', '/make', '나는 누구'],
-  ['S1→S4', '/?demo=1', '[data-testid=try-shop]', '/s/konkuk-a', '이 자리 기준'],
-  ['S1→S7', '/?demo=1', '[data-testid=open-konkuk-report]', '/report/konkuk', '고른 시각'],
+  ['대문→S4', '/start?demo=1', '[data-testid=start-shop]', '/s/konkuk-a', '이 자리 기준'],
+  ['대문→S7', '/start?demo=1', '[data-testid=start-owner]', '/report/konkuk', '고른 시각'],
   ['S4→S2', '/s/konkuk-a?demo=1&entry=preview', '[data-testid=make-pass]', '/make', '나는 누구'],
   ['S4→S7', '/s/konkuk-a?demo=1&entry=preview', '[data-testid=open-konkuk-report]', '/report/konkuk', '고른 시각'],
   ['S2→S1', '/make?hub=konkuk&demo=1', 'a[href="/"]', '/', '동네마다 일어날 시각'],
@@ -49,7 +49,8 @@ for (const [name, start, link, path, words] of MOVES) {
       await seed(page);
       const content = await cutContent(page, path);
       await page.goto(start === 'pass' ? `/p/${await insertPass()}` : start);
-      await expect(page.getByTestId('demo-bar')).toBeVisible();
+      // 대문에는 시연 막대가 없다
+      await expect(page.getByTestId(start.startsWith('/start') ? 'start-enter' : 'demo-bar')).toBeVisible();
       await expect.poll(() => content.cut).toBeGreaterThan(0);
       await page.clock.fastForward(later);
       const documents = watchDocuments(page);
@@ -95,10 +96,12 @@ for (const demo of [1, 0]) {
 
 test('제때 받은 화면은 문서를 새로 열지 않는다', async ({ page }) => {
   await seed(page);
-  await page.goto('/?demo=1');
+  await page.goto('/?demo=1'); // 시연 일행을 넣는다
+  await page.waitForLoadState('networkidle');
+  await page.goto('/start?demo=1');
   await page.waitForLoadState('networkidle');
   const documents = watchDocuments(page);
-  await page.getByTestId('try-shop').click();
+  await page.getByTestId('start-shop').click();
   await expect(page.getByTestId('shop-name')).toBeVisible();
   await page.getByTestId('make-pass').click();
   await expect(page.getByTestId('walk-value')).toHaveText('6분');

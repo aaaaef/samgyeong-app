@@ -111,7 +111,7 @@ function movesOn(u: User, s: Screen, d: Dice): Move[] {
     if (count) {
       const index = d.int(count);
       add(`${index}번 사람 빼기`, 5, () => u.remove(index));
-    } else add('예시로 보기', 5, () => u.example());
+    } else if (s.kind === 'shop') add('예시 일행으로 보기', 5, () => u.example());
   }
   if (s.kind === 'home') {
     if (count) {
@@ -126,9 +126,10 @@ function movesOn(u: User, s: Screen, d: Dice): Move[] {
     if (s.text.includes('서현역 친구 합류')) add('서현 합류 빠르게 두 번', 6, () => u.quickJoin());
     if (u.mode === 'demo') add('예시 처음부터', 1, () => u.resetDemo());
     if (u.mode === 'demo' && !u.offline) {
-      add('가게 체험', 3, async () => {
+      add('대문의 가게 체험', 3, async () => {
         const before = u.qr.length;
-        await tap(u.page.getByRole('link', { name: /가게 체험/ }));
+        await u.go('/start');
+        await tap(u.page.getByRole('link', { name: /테이블 QR 체험/ }));
         await u.page.waitForURL(/\/s\/konkuk-a/);
         await u.page.waitForTimeout(200);
         expect(u.qr.length, 'AC-25 체험은 QR로 세지 않는다').toBe(before);

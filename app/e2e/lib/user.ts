@@ -187,6 +187,8 @@ export class User {
       const pass = await this.learn(token);
       if (pass && page === this.page) this.mode = pass.isDemo ? 'demo' : 'normal';
     } else if (demo && page === this.page) this.mode = demo === '1' ? 'demo' : 'normal';
+    // 대문으로 처음 들어온 시연 탭은 빈 일행으로 시작한다 (명세 2.25)
+    if (url.pathname === '/start' && this.mode === 'demo') this.parties.demo ??= { ...EXAMPLE, members: [] };
     if (url.pathname === '/' && this.mode === 'demo') this.parties.demo ??= EXAMPLE;
   }
 
@@ -302,10 +304,10 @@ export class User {
     await this.twice(this.page.getByRole('button', { name: '서현역 친구 합류' }));
     this.setParty({ members: [...this.party.members, 'seohyeon'] }); // 부평, 대화 순서로 더한 두 명에게도 보인다
   }
+  /** 가게 화면의 '예시 일행으로 보기'. S1의 '예시로 보기'는 명세 2.25에서 없어졌다 */
   async example(): Promise<void> {
-    const shop = this.page.url().includes('/s/');
-    await tap(this.page.getByRole('button', { name: shop ? '예시 일행으로 보기' : '예시로 보기' }));
-    this.setParty({ members: shop ? [...EXAMPLE.members, 'seohyeon'] : EXAMPLE.members });
+    await tap(this.page.getByRole('button', { name: '예시 일행으로 보기' }));
+    this.setParty({ members: [...EXAMPLE.members, 'seohyeon'] });
   }
   async resetDemo(): Promise<void> {
     await tap(this.page.getByRole('button', { name: '예시 처음부터' }));

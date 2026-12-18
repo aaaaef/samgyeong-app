@@ -40,8 +40,8 @@ test.describe('인트로', () => {
     await page.reload();
     await expect(page.getByTestId('top-hub')).toBeVisible();
     await expect(intro(page)).toHaveCount(0);
-    await page.getByTestId('open-seoul-report').click();
-    await expect(page).toHaveURL(/report\/seoul/);
+    await page.getByRole('link', { name: '자료 출처와 계산 방법' }).click();
+    await expect(page).toHaveURL(/\/about/);
     await page.goBack();
     await expect(page.getByTestId('top-hub')).toBeVisible();
     await expect(intro(page)).toHaveCount(0);

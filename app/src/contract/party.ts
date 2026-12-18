@@ -73,6 +73,14 @@ export function resetDemoExample(): void {
   resetDemoClock();
 }
 
+/**
+ * 대문이 부른다 (명세 '대문'). 시연 탭에 저장된 일행이 없으면 빈 일행을 적어 둔다.
+ * 그러면 S1이 예시를 넣지 않고 0명 화면에서 시작한다. 이미 있는 일행은 건드리지 않는다.
+ */
+export function startDemoEmpty(): void {
+  if (isDemoMode() && parseParty(readRaw(true)) === null) writeParty(true, EMPTY_PARTY);
+}
+
 export interface PartyStore {
   /** 저장소를 읽기 전에는 false. 이때는 party로 판단하지 않는다 */
   ready: boolean;

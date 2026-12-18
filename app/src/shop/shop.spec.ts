@@ -65,8 +65,10 @@ test('AC-09 대화·부평·서현의 첫 종이 가게 A 23:07, 가게 B 23:03�
 
 test('AC-25 체험 진입은 집계 0건이고 새로고침해도 0건이다', async ({ page }) => {
   const scans = await watchScans(page);
-  await page.goto('/?demo=1');
-  await page.getByTestId('try-shop').click();
+  await page.goto('/?demo=1'); // 시연 일행을 넣는다
+  await expect(page.getByTestId('top-hub')).toBeVisible();
+  await page.goto('/start?demo=1');
+  await page.getByTestId('start-shop').click();
   await expect(page).toHaveURL(/\/s\/konkuk-a\?demo=1&entry=preview$/);
   // 시연 일행 대화·부평이 이어진다
   await expect(leave(page)).toHaveAttribute('data-min', '1387');

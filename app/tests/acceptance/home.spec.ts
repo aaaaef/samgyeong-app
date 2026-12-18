@@ -135,8 +135,9 @@ test.describe('S1 경계', () => {
   });
 
   test('가게 체험은 QR 집계에 들어가지 않는 주소로 연다', async ({ page }) => {
-    await page.goto('/?demo=1');
-    await page.getByTestId('try-shop').click();
+    // 명세 2.25: 가게 체험은 S1이 아니라 대문에 있다
+    await page.goto('/start?demo=1');
+    await page.getByTestId('start-shop').click();
     await expect(page).toHaveURL(/\/s\/konkuk-a\?(.*&)?entry=preview/);
   });
 });
@@ -150,8 +151,9 @@ test.describe('시연 모드', () => {
     await page.getByTestId('demo-add-seohyeon').click();
     await expect(page.getByTestId('change-reason')).toBeVisible();
     await expectNoSideScroll(page);
+    // 명세 2.25: S1에는 다른 화면으로 가는 링크 줄을 두지 않는다
     for (const id of ['try-shop', 'open-konkuk-report', 'open-seoul-report']) {
-      await expect(page.getByTestId(id)).toBeVisible();
+      await expect(page.getByTestId(id)).toHaveCount(0);
     }
     expect(errors).toEqual([]);
   });
