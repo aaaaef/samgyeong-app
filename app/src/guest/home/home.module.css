@@ -83,21 +83,23 @@
   text-shadow: none;
 }
 
+/* 일반 모드 0명에서만 제목 아래에 한 줄을 둔다 (명세 S1) */
 .lead {
   position: relative;
   z-index: 2;
-  max-width: 200px;
-  margin-top: 6px;
+  margin-top: 8px;
+  /* 달이 글자에 겹치지 않게 그림을 한 줄만큼 내린다 */
+  margin-bottom: 14px;
   color: var(--dim);
-  font-size: 14px;
-  text-shadow: 0 1px 10px var(--lacquer);
+  font-size: 16px;
 }
 
 /* ---- 자개 도시 그림 ---- */
 
 .art {
   position: relative;
-  margin: -58px -16px 0;
+  /* 제목 바로 아래. 달과 별이 제목 줄을 덮지 않을 만큼만 올린다 */
+  margin: -10px -16px 0;
 }
 
 .defs {
@@ -326,24 +328,6 @@
   }
 }
 
-.hint {
-  position: absolute;
-  z-index: 2;
-  right: 12px;
-  bottom: 2px;
-  padding: 1px 8px;
-  border-radius: 2px;
-  background: rgb(11 12 18 / 78%);
-  color: var(--dim);
-  font-size: 12px;
-  pointer-events: none;
-  transition: opacity 0.6s;
-}
-
-.hint[data-touched='true'] {
-  opacity: 0;
-}
-
 /* ---- 인트로 (1.9초). 누르기를 막지 않는다 ---- */
 
 .intro {
@@ -365,13 +349,23 @@
 
 .introFrame {
   position: absolute;
+  z-index: 0;
   inset: 12px;
   border: 1px solid transparent;
   border-radius: 3px;
-  background:
-    linear-gradient(var(--lacquer), var(--lacquer)) padding-box,
-    var(--nacre) border-box;
+  background: var(--nacre) var(--lacquer);
+  background-origin: border-box;
+  --inlay: var(--lacquer);
   opacity: 0.9;
+}
+
+.introFrame::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
 }
 
 .introLogo {
@@ -444,13 +438,24 @@
   padding-left: 14px;
   border: 1px solid transparent;
   border-radius: 2px;
-  background:
-    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
-    var(--nacre) border-box var(--lacquer-2);
-  background-size: auto, 260% 260%;
+  position: relative;
+  z-index: 0;
+  background: var(--nacre) var(--lacquer-2);
+  background-origin: border-box;
+  background-size: 260% 260%;
+  --inlay: var(--lacquer-2);
   color: var(--pearl);
   font-size: 15px;
   font-weight: 500;
+}
+
+.party li::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
 }
 
 .party button {
@@ -586,10 +591,19 @@
   pointer-events: none;
 }
 
-.panel svg {
-  display: block;
+/* 종각과 종은 구운 그림이다. 문서 안의 SVG 무늬와 마스크로 그리면 아이폰에서 빠질 때가 있다 */
+.panel :global(.jg-panel) {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.panel :global(.jg-panel-bell) {
+  position: absolute;
+  top: 28.9%;
+  left: 21.3%;
+  width: 57.4%;
 }
 
 /* 인주 도장 三更. 장식이라 화면 읽기에서 빠진다 */
@@ -769,10 +783,21 @@
   align-items: center;
   border: 1px solid transparent;
   border-radius: 2px;
-  background:
-    linear-gradient(var(--lacquer), var(--lacquer)) padding-box,
-    var(--nacre) border-box var(--lacquer);
-  background-size: auto, 260% 260%;
+  position: relative;
+  z-index: 0;
+  background: var(--nacre) var(--lacquer);
+  background-origin: border-box;
+  background-size: 260% 260%;
+  --inlay: var(--lacquer);
+}
+
+.walk > div::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
 }
 
 .walk button {
@@ -813,10 +838,21 @@
 
 /* 1위 줄은 자개 띠 테두리와 글자 '1위'로 함께 알린다 */
 .ranks li[data-best='true'] .rowLine {
-  background:
-    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
-    var(--nacre) border-box var(--lacquer-2);
-  background-size: auto, 260% 260%;
+  position: relative;
+  z-index: 0;
+  background: var(--nacre) var(--lacquer-2);
+  background-origin: border-box;
+  background-size: 260% 260%;
+  --inlay: var(--lacquer-2);
+}
+
+.ranks li[data-best='true'] .rowLine::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
 }
 
 .ranks li[data-best='true'] + li[data-best='true'] {
@@ -965,6 +1001,32 @@
 
 /* ---- 아래에 붙는 버튼 ---- */
 
+.planning {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.planning .second {
+  min-height: 44px;
+}
+
+.shopGuide {
+  margin-top: 20px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 15px;
+  text-align: center;
+}
+
+.shopGuide strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--pearl);
+  font-size: 17px;
+}
+
 .bar {
   position: sticky;
   z-index: 1;
@@ -1081,6 +1143,13 @@
   font-size: 18px;
 }
 
+/* 고를 수 있는 역이 왜 이것뿐인지 (명세 S1) */
+.sheetNote {
+  padding-left: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
 .sheetClose {
   min-width: 60px;
   padding: 0 8px;
@@ -1128,16 +1197,6 @@
     margin-top: 0;
     font-size: 24px;
     line-height: 1.25;
-  }
-
-  .lead {
-    margin-top: 2px;
-    font-size: 13px;
-  }
-
-  .art {
-    max-width: 300px;
-    margin: -58px auto 0;
   }
 
   .tilt {

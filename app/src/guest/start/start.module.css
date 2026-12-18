@@ -1,0 +1,145 @@
+/* 대문 (명세 '대문'). 색과 재료는 globals.css의 것을 쓴다. 그림은 S1의 자개 도시 그림이다 */
+
+/* 대문이 시연 막대와 출처 링크 사이를 꽉 채우게 한다. 크기를 화면 단위로 잡지 않으려고
+   틀의 main을 대문이 있을 때만 세로로 늘인다. :has를 모르는 브라우저에서는 내용만큼만 차지한다 */
+:global(#phone-scroll) > main:has(> .gate) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 대문에는 시연 막대를 보이지 않는다 (명세 '대문', 10번). 막대는 S1로 들어가면 보인다 */
+:global(#phone-scroll):has(.gate) > :global(.demo-bar) {
+  display: none;
+}
+
+.gate {
+  --lamp: #ffcf96; /* 창의 불빛. S1과 같다 */
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0 12px;
+  overflow-x: clip;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+/* 인트로를 감싸는 틀. 상자를 만들지 않는다 */
+.introHost {
+  display: contents;
+}
+
+.name {
+  margin-top: auto;
+}
+
+/* 로고 그림이 '삼경'을 보여 준다. 글자는 읽어 주기에만 남긴다 */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.name svg {
+  width: 176px;
+  height: 88px;
+  margin: 0 auto;
+}
+
+.name span[lang] {
+  display: block;
+  margin-top: 10px;
+  padding-left: 12px;
+  color: var(--pearl-dim);
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 12px;
+}
+
+.line {
+  margin-top: 22px;
+  padding: 0 16px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  line-height: 1.36;
+}
+
+/* 그림의 바깥 여백(-16px)이 화면 가장자리에 닿게 한다 */
+.city {
+  align-self: stretch;
+  padding: 18px 16px 0;
+}
+
+/* 화면을 덮는 링크. 글자는 안내 한 줄이고, 누르는 자리는 대문 전체다 */
+.enter {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.enter::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: '';
+}
+
+.doors {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-self: stretch;
+  margin-top: auto;
+  padding: 20px 16px 0;
+  /* 버튼 사이와 둘레의 빈 곳은 아래의 시작 링크가 받는다 */
+  pointer-events: none;
+}
+
+.door {
+  composes: m-second from global;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: 6px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.who {
+  color: var(--pearl-dim);
+  font-size: 13px;
+}
+
+@media (max-height: 700px) {
+  .line {
+    margin-top: 14px;
+  }
+}
+
+/* 움직임 줄이기: 창의 반짝임도 멈춘다. 열차는 S1의 규칙이 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  .gate *,
+  .gate *::before,
+  .gate *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

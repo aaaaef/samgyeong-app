@@ -10,6 +10,8 @@ export interface Scene {
   defs: string;
   /** 그림 한 벌의 HTML. 첫 화면과 인트로가 같은 것을 쓴다 */
   html: string;
+  /** 1위 카드의 종 판: 흑칠 판에 자개로 박은 종각과 인정 종 */
+  panel: string;
 }
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
@@ -28,6 +30,12 @@ export const BELL_ART = `<rect x="56.5" y="2" width="7" height="19" rx="1.5" fil
 <path d="M24 100 C30 96 36 98 40 104 C36 108 30 109 25 106 M96 100 C90 96 84 98 80 104 C84 108 90 109 95 106" stroke-width="1.4"/>
 </g>
 <g fill="#000"><circle cx="53.5" cy="63.5" r="2"/><circle cx="60" cy="63.5" r="2"/><circle cx="66.5" cy="63.5" r="2"/><circle cx="53.5" cy="70" r="2"/><circle cx="60" cy="70" r="2"/><circle cx="66.5" cy="70" r="2"/><circle cx="53.5" cy="76.5" r="2"/><circle cx="60" cy="76.5" r="2"/><circle cx="66.5" cy="76.5" r="2"/><circle cx="27" cy="64" r="1.8"/><circle cx="26.5" cy="70" r="1.8"/><circle cx="26" cy="76" r="1.8"/><circle cx="93" cy="64" r="1.8"/><circle cx="93.5" cy="70" r="1.8"/><circle cx="94" cy="76" r="1.8"/></g>`;
+
+/** 1위 카드의 종각: 빛 고리 두 겹, 지붕과 기둥, 종을 다는 줄. 종은 따로 구워 흔든다 */
+const PANEL_ART = `<g fill="none" stroke="url(#gpearl)" stroke-width="0.7" opacity="0.75"><circle cx="46" cy="72" r="35" stroke-dasharray="90 10 20 6 34 12"/><circle cx="46" cy="72" r="40" stroke-dasharray="16 24 3 6 70 11"/></g>
+<path d="M3.5 25 C18 29.5 74 29.5 88.5 25 L78.5 14.5 C66 11 26 11 13.5 14.5 Z M19 8.5 H73 V12 H19 Z M12 29.5 H80 V33 H12 Z M11 33 H15 V117 H11 Z M77 33 H81 V117 H77 Z M5 117 H87 V121 H5 Z" fill="url(#shell)" stroke="#0b0c12" stroke-width="0.9" stroke-linejoin="round"/>
+<path d="M20 12 L8 26 M25.5 12 L16.5 27.5 M31 12 L25 28.2 M36.5 12 L33.5 28.6 M41.5 12 L40 28.8 M46 12 V28.8 M50.5 12 L52 28.8 M55.5 12 L58.5 28.6 M61 12 L67 28.2 M66.5 12 L75.5 27.5 M72 12 L84 26" stroke="#0b0c12" stroke-width="0.8" fill="none"/>
+<path d="M46 33 V39" stroke="#f3eee8" stroke-width="1.2"/>`;
 
 const PEARL =
   '<linearGradient id="gpearl" x2=".85" y2=".45" spreadMethod="reflect"><stop stop-color="#71cfc6"/><stop offset=".23" stop-color="#f7f2d5"/><stop offset=".42" stop-color="#f3c4d4"/><stop offset=".56" stop-color="#a7a0cc"/><stop offset=".78" stop-color="#9de7dc"/><stop offset="1" stop-color="#fff1d8"/></linearGradient>';
@@ -129,7 +137,7 @@ async function build(): Promise<Scene> {
 
   // 3) 멈춘 그림 넷을 굽는다: 도시(종각 포함), 달, 종, 열차. 화면 밀도만큼만 굽는다
   const S = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
-  const [cityUrl, moonUrl, bellUrl, trainUrl] = await Promise.all([
+  const [cityUrl, moonUrl, bellUrl, trainUrl, panelUrl] = await Promise.all([
     bake(
       `<svg ${NS} width="390" height="205" viewBox="0 0 390 205"><defs>${PEARL}${shell()}</defs>
       ${blocks}
@@ -168,6 +176,7 @@ async function build(): Promise<Scene> {
       13,
       S,
     ),
+    bake(`<svg ${NS} width="92" height="128" viewBox="0 0 92 128"><defs>${PEARL}${shell()}</defs>${PANEL_ART}</svg>`, 92, 128, S),
   ]);
 
   // 뒤 건물의 창 가운데 앞 건물이나 종각에 가린 칸은 불빛 층에서 뺀다
@@ -183,17 +192,19 @@ async function build(): Promise<Scene> {
     .join('');
 
   const mask = `-webkit-mask-image:url(${cityUrl});mask-image:url(${cityUrl})`;
+  // 구운 그림은 그리는 자리에서 바로 푼다(decoding="sync"). 나중에 풀도록 두면 아이폰에서 그림이 빠질 때가 있다
   const html = `<svg class="jg-layer" viewBox="0 0 390 205">${lights}</svg>
-<img class="jg-moon" src="${moonUrl}" alt="">
-<img class="jg-layer" src="${cityUrl}" alt="">
+<img class="jg-moon" src="${moonUrl}" alt="" decoding="sync">
+<img class="jg-layer" src="${cityUrl}" alt="" decoding="sync">
 <div class="jg-shine" style="${mask}"><i></i></div>
 <div class="jg-shine jg-flash" style="${mask}"><i></i></div>
 <svg class="jg-layer" viewBox="0 0 390 205">${winRects}${hits}<rect class="jg-hit" data-bridge="" x="0" y="150" width="390" height="55"/><rect class="jg-hit" data-bell="" x="100" y="100" width="76" height="62"/></svg>
 <div class="jg-ripples"><i class="jg-ripple"></i><i class="jg-ripple"></i><i class="jg-ripple"></i></div>
-<img class="jg-bell jg-swing" src="${bellUrl}" alt="">
-<img class="jg-train" src="${trainUrl}" alt="">`;
+<img class="jg-bell jg-swing" src="${bellUrl}" alt="" decoding="sync">
+<img class="jg-train" src="${trainUrl}" alt="" decoding="sync">`;
 
-  return { defs: PEARL + shell() + STAR, html };
+  const panel = `<img class="jg-panel" src="${panelUrl}" alt="" decoding="sync"><img class="jg-panel-bell jg-swing" src="${bellUrl}" alt="" decoding="sync">`;
+  return { defs: PEARL + shell() + STAR, html, panel };
 }
 
 let cached: Promise<Scene> | null = null;

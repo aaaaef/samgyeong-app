@@ -115,6 +115,7 @@ export function HomeScreen() {
     setParty((latest: Party) => ({ ...latest, walkMin: latest.walkMin + step }));
 
   const count = members.length;
+  const planning = ready && !demo && count === 0;
   const full = count >= MAX_MEMBERS;
   const top = results?.[0]?.rank === 1 ? results[0] : null;
   const tied = results?.filter((r) => r.rank === 1 && r !== top) ?? [];
@@ -138,7 +139,19 @@ export function HomeScreen() {
     </button>
   );
 
-  const elsewhere = (
+  const example = (
+    <button
+      key="example"
+      type="button"
+      className={styles.second}
+      onClick={() => editMembers(() => [...DEMO_PARTY.members])}
+    >
+      예시로 보기
+    </button>
+  );
+
+  // 시연 모드에서만 보인다 (명세 S1)
+  const elsewhere = demo && (
     <nav className={styles.more} aria-label="다른 화면">
       <Link href={shopPreviewHref('konkuk-a')} data-testid="try-shop">
         가게 체험 <small>시연용</small>
@@ -187,7 +200,9 @@ export function HomeScreen() {
             </button>
           </div>
         </div>
-        {ready && count === 1 ? (
+        {planning ? (
+          <h1>어디서 만날까요?</h1>
+        ) : ready && count === 1 ? (
           <h1>{withToward(stationName(members[0]!))} 돌아가는 밤</h1>
         ) : (
           <h1>
@@ -195,11 +210,11 @@ export function HomeScreen() {
             <span className={styles.nacreText}>가장 오래</span> 함께 있을까요?
           </h1>
         )}
-        <p className={styles.lead}>
-          {ready && count === 1
-            ? '친구를 더하면 다 같이 가장 오래 있을 동네를 알려 줘요.'
-            : '귀가역을 고르면 다 같이 가장 오래 있을 동네를 알려 줘요.'}
-        </p>
+        {planning && (
+          <p className={styles.lead}>
+            친구들과 <strong className={styles.nacreText}>가장 오래</strong> 함께 있을 동네를 찾아보세요.
+          </p>
+        )}
         <CityScene scene={scene} depth={depth} onBell={ring} />
       </header>
 
@@ -227,7 +242,7 @@ export function HomeScreen() {
         <div aria-live="polite">
           {count > 1 && top && (
             <div ref={tilt} className={styles.tilt}>
-              <TopCard top={top} tied={tied} walkMin={walkMin} reason={reason} />
+              <TopCard top={top} tied={tied} walkMin={walkMin} reason={reason} panel={scene?.panel ?? null} />
             </div>
           )}
           {reason && results && <Reason reason={reason} results={results} />}
@@ -250,13 +265,12 @@ export function HomeScreen() {
 
       {ready && table && results && <BasisNote demo={demo} table={table} late={false} />}
 
-      {count > 0 && elsewhere}
+      {count > 1 && elsewhere}
 
       {results && (
         <section className={styles.compare} aria-labelledby="compare-title">
           <div className={styles.compareHead}>
             <h2 id="compare-title">동네마다 일어날 시각</h2>
-            <p>평일 시간표 기준</p>
           </div>
           <div className={styles.walk}>
             <span id="walk-label">역까지 걷는 시간</span>
@@ -293,22 +307,25 @@ export function HomeScreen() {
       )}
 
       {ready && table && results && <BasisNote demo={demo} table={table} late />}
-      {count === 0 && elsewhere}
+      {count === 1 && elsewhere}
 
-      {ready && (
+      {planning && (
+        <>
+          <div className={styles.planning}>
+            {addMember(styles.main, '우리 모임 장소 찾기')}
+            {example}
+          </div>
+          <p className={styles.shopGuide}>
+            <strong>이미 가게에 계신가요?</strong> 테이블의 삼경 QR을 찍어 주세요.
+          </p>
+        </>
+      )}
+
+      {ready && !planning && (
         <div className={styles.bar}>
           {full && <p id="full-note">4명까지 비교할 수 있어요</p>}
           <div>
-            {count === 0 && (
-              <button
-                key="example"
-                type="button"
-                className={styles.second}
-                onClick={() => editMembers(() => [...DEMO_PARTY.members])}
-              >
-                예시로 보기
-              </button>
-            )}
+            {count === 0 && example}
             {count === 0
               ? addMember(styles.main, '귀가역 고르기')
               : addMember(count === 1 ? styles.main : styles.second, '친구 한 명 더하기')}
@@ -334,6 +351,8 @@ export function HomeScreen() {
           </div>
         </div>
       )}
+
+      {count === 0 && elsewhere}
 
       {picking && (
         <StationPicker

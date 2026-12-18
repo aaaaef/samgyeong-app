@@ -275,7 +275,7 @@ export class User {
 
   // ── S1·S4에서 일행 ──
   async add(station: Station, twice = false): Promise<void> {
-    await tap(this.page.getByRole('button', { name: /^(친구 한 명 더하기|귀가역 고르기)$/ }));
+    await tap(this.page.getByRole('button', { name: /^(친구 한 명 더하기|귀가역 고르기|우리 모임 장소 찾기)$/ }));
     const option = this.page.getByTestId(`station-option-${station}`);
     if (twice) await this.twice(option);
     else await tap(option);

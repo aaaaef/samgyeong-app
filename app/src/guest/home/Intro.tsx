@@ -11,16 +11,16 @@ export const INTRO_MS = 1900;
 const SEEN_KEY = 'samgyeong.intro.v1';
 
 /**
- * 이 탭에서 S1을 처음 연 것인가. 다른 화면으로 바로 들어온 탭, 새로고침, 뒤로 가기,
- * 움직임 줄이기에서는 틀지 않는다. 한 번 물으면 본 것으로 적어 둔다.
+ * 이 탭에서 이 화면(S1 또는 대문)을 처음 연 것인가. 다른 화면으로 바로 들어온 탭, 새로고침, 뒤로 가기,
+ * 움직임 줄이기에서는 틀지 않는다. 한 번 물으면 본 것으로 적어 두므로 대문에서 틀었으면 S1에서는 틀지 않는다.
  */
-export function shouldPlayIntro(): boolean {
+export function shouldPlayIntro(path = '/'): boolean {
   try {
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     const first =
       sessionStorage.getItem(SEEN_KEY) === null &&
       nav?.type === 'navigate' &&
-      new URL(nav.name).pathname === '/';
+      new URL(nav.name).pathname === path;
     sessionStorage.setItem(SEEN_KEY, '1');
     return first && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch {

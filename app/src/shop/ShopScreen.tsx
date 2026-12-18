@@ -61,6 +61,17 @@ function Seat({ shop }: { shop: Shop }) {
     addButton.current?.focus({ preventScroll: true });
   };
 
+  const eventLink = (
+    <section className={styles.event}>
+      <Link href={KONKUK_REPORT_HREF} data-testid="open-konkuk-report">
+        건대 행사 시간 비교
+      </Link>
+      <p>
+        {findShop(EVENT_SHOP_ID)!.name} 기준 예시 일행({sampleNames})으로 계산해요.
+      </p>
+    </section>
+  );
+
   return (
     <div className={styles.shop}>
       <header className={styles.head}>
@@ -76,7 +87,7 @@ function Seat({ shop }: { shop: Shop }) {
       {ready && count === 0 && (
         <section className={styles.empty}>
           <h2>이 자리에서 몇 시에 일어나면 될까요?</h2>
-          <p>귀가역을 고르면 막차에 맞춰 일어날 시각을 알려 줘요.</p>
+          <p>막차에 맞춰 일어날 시각을 알려 줘요.</p>
         </section>
       )}
 
@@ -113,14 +124,7 @@ function Seat({ shop }: { shop: Shop }) {
 
       {ready && table && seat && <BasisNote demo={demo} table={table} />}
 
-      <section className={styles.event}>
-        <Link href={KONKUK_REPORT_HREF} data-testid="open-konkuk-report">
-          건대 행사 시간 비교
-        </Link>
-        <p>
-          {findShop(EVENT_SHOP_ID)!.name} 기준 예시 일행({sampleNames})으로 계산해요.
-        </p>
-      </section>
+      {count > 0 && eventLink}
 
       {ready && (
         <div className={styles.bar}>
@@ -164,6 +168,8 @@ function Seat({ shop }: { shop: Shop }) {
           </div>
         </div>
       )}
+
+      {count === 0 && eventLink}
 
       {picking && (
         <StationPicker

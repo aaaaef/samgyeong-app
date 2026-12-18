@@ -42,6 +42,7 @@ export function StationPicker({ onPick, onClose }: Props) {
             닫기
           </button>
         </div>
+        <p className={styles.sheetNote}>막차를 직접 확인한 역만 있어요</p>
         <ul className={styles.stations}>
           {STATIONS.map((s) => (
             <li key={s.id}>

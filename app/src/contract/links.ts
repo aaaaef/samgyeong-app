@@ -23,6 +23,8 @@ export const shopPreviewHref = (shopId: string): string => `/s/${shopId}?demo=1&
 export const isPreviewEntry = (params: { get(name: string): string | null }): boolean =>
   params.get('entry') === 'preview';
 
+/** 대문. 시연할 때 여는 주소다 (명세 '대문') */
+export const START_HREF = '/start';
 export const SEOUL_REPORT_HREF = '/report/seoul';
 export const KONKUK_REPORT_HREF = '/report/konkuk';
 export const ABOUT_HREF = '/about';

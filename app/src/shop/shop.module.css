@@ -62,16 +62,27 @@
 .party li {
   border: 1px solid transparent;
   border-radius: 2px;
-  background:
-    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
-    var(--nacre) border-box var(--lacquer-2);
-  background-size: auto, 260% 260%;
+  position: relative;
+  z-index: 0;
+  background: var(--nacre) var(--lacquer-2);
+  background-origin: border-box;
+  background-size: 260% 260%;
+  --inlay: var(--lacquer-2);
   display: flex;
   align-items: center;
   padding-left: 12px;
   color: var(--pearl);
   font-size: 15px;
   font-weight: 500;
+}
+
+.party li::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
 }
 
 .party button {
@@ -375,6 +386,13 @@
   font-family: var(--serif);
   font-size: 18px;
   font-weight: 700;
+}
+
+/* 고를 수 있는 역이 왜 이것뿐인지 (명세 S1) */
+.sheetNote {
+  padding-left: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
 }
 
 .sheetClose {

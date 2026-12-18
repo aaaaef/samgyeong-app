@@ -93,15 +93,28 @@ a {
 
 /* ---- 재료. 화면마다 composes로 가져다 쓴다 ---- */
 
-/* 자개 띠 테두리를 두른 흑칠 칸 */
+/* 자개 띠 테두리를 두른 흑칠 칸.
+   자개는 바탕 한 겹으로 테두리까지 깔고, 안쪽은 단색 조각(::before)으로 덮는다.
+   흑칠을 그러데이션 겹으로 잘라 깔면 아이폰에서 그 겹이 그려지지 않을 때가 있어 칸이 자개로 꽉 찬다 */
 .m-inlay {
   border: 1px solid transparent;
   border-radius: 2px;
-  background:
-    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
-    var(--nacre) border-box var(--lacquer-2);
-  background-size: auto, 260% 260%;
-  background-position: 0 0, calc(var(--px, 0.5) * 100%) calc(var(--py, 0.3) * 100%);
+  position: relative;
+  z-index: 0;
+  background: var(--nacre) var(--lacquer-2);
+  background-origin: border-box;
+  background-size: 260% 260%;
+  background-position: calc(var(--px, 0.5) * 100%) calc(var(--py, 0.3) * 100%);
+  --inlay: var(--lacquer-2);
+}
+
+.m-inlay::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
 }
 
 /* 흑칠에 끼운 한지 문서. 테두리는 자개 띠, 안쪽은 먹 겹줄 */
@@ -176,11 +189,26 @@ a {
 .m-second {
   border: 1px solid transparent;
   border-radius: 2px;
-  background:
-    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
-    var(--nacre) border-box var(--lacquer-2);
-  background-size: auto, 260% 260%;
+  position: relative;
+  z-index: 0;
+  background: var(--nacre) var(--lacquer-2);
+  background-origin: border-box;
+  background-size: 260% 260%;
+  --inlay: var(--lacquer-2);
   color: var(--pearl);
+}
+
+.m-second::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
+}
+
+.m-second:disabled::before {
+  content: none;
 }
 
 .m-second:disabled {
@@ -307,10 +335,20 @@ a {
 /* 지금 시연 시각이 속한 구간. 자개 테두리 아래에 흑칠 색을 둔다 */
 .demo-jumps button[aria-current='true'] {
   border-color: transparent;
-  background:
-    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
-    var(--nacre) border-box;
-  background-color: var(--lacquer-2);
+  position: relative;
+  z-index: 0;
+  background: var(--nacre) var(--lacquer-2);
+  background-origin: border-box;
+  --inlay: var(--lacquer-2);
+}
+
+.demo-jumps button[aria-current='true']::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--inlay);
+  content: '';
 }
 
 .about-link {

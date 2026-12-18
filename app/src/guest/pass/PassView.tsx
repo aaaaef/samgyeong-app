@@ -24,14 +24,18 @@ import { unlockSound } from './toll';
 import { useBell } from './useBell';
 
 /** 종 상태의 문구 (명세 S3) */
-function bellWords(state: BellState, me: Person, nowMin: number): string {
+function bellWords(state: BellState, me: Person, nowMin: number) {
   switch (state) {
     case 'before':
       return `종까지 ${durationText(me.leaveMin - nowMin)}`;
     case 'soon':
       return '곧 일어날 시간이에요';
     case 'now':
-      return `지금 일어나세요. 막차 ${timeText(me.lastMin)}`;
+      return (
+        <>
+          지금 일어나세요. <span style={{ whiteSpace: 'nowrap' }}>막차 {timeText(me.lastMin)}</span>
+        </>
+      );
     case 'late':
       return '막차를 놓쳤을 수 있어요. 실제 운행을 확인하세요';
   }

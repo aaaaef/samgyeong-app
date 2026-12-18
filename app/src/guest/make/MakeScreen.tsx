@@ -238,10 +238,12 @@ export function MakeScreen() {
       <div className={styles.bar}>
         <p className={styles.barNote} data-testid="save-notice">
           통행첩을 만들면 일행의 귀가역과 도보 시간, 출발 시각이 서버에 저장돼요. 링크를 받은
-          사람도 볼 수 있어요.{' '}
-          {demo
-            ? '시연 통행첩은 저장한 때부터 24시간 뒤에 만료돼요.'
-            : `${instantText(serviceInstant(serviceDate, CLOSE_MIN))}에 만료돼요.`}
+          사람도 볼 수 있어요.
+          <strong style={{ display: 'block' }}>
+            {demo
+              ? '시연 통행첩은 저장한 때부터 24시간 뒤에 만료돼요.'
+              : `${instantText(serviceInstant(serviceDate, CLOSE_MIN))}에 만료돼요.`}
+          </strong>
         </p>
         <div className={styles.barRow}>
           <button

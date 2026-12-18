@@ -36,7 +36,6 @@ interface Props {
 export function CityScene({ scene, depth, onBell }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const flashTimer = useRef<number | undefined>(undefined);
-  const [touched, setTouched] = useState(false);
   // 같은 객체를 넘겨야 React가 그림을 다시 끼우지 않는다
   const art = useMemo(() => (scene ? { __html: scene.html } : undefined), [scene]);
   const defs = useMemo(() => (scene ? { __html: scene.defs } : undefined), [scene]);
@@ -91,7 +90,6 @@ export function CityScene({ scene, depth, onBell }: Props) {
       hit.lit = '';
       flashTimer.current = window.setTimeout(() => delete hit.lit, 300);
     }
-    setTouched(true);
   };
 
   return (
@@ -100,9 +98,6 @@ export function CityScene({ scene, depth, onBell }: Props) {
         <defs dangerouslySetInnerHTML={defs} />
       </svg>
       <div ref={box} className={styles.scene} onClick={onClick} dangerouslySetInnerHTML={art} />
-      <p className={styles.hint} data-touched={touched}>
-        종, 건물, 다리를 눌러 보세요
-      </p>
     </div>
   );
 }

@@ -76,7 +76,8 @@ test('그림을 눌러도 일행·순위·저장된 값은 바뀌지 않고 오�
   await page.goto('/?demo=1');
   await introOver(page);
   await expect(scene(page)).toBeAttached();
-  await expect(page.getByText('종, 건물, 다리를 눌러 보세요')).toHaveCount(1);
+  // 누르라는 안내는 적지 않는다 (명세 2.22)
+  await expect(page.getByText('종, 건물, 다리를 눌러 보세요')).toHaveCount(0);
   const before = await facts(page);
   const art = page.locator('.jg-hit');
 
