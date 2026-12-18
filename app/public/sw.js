@@ -4,6 +4,7 @@
  *   - 통행첩은 연 적 있는 것만, 만료 시각과 함께 남긴다. 만료는 기기의 실제 시각으로 본다
  *   - GET만 다룬다. 저장 요청과 다시 보내기는 화면 코드(src/guest/outbox)가 한다
  * 시연 시계는 여기서 쓰지 않는다.
+ * 맨 아래에 알림 종(명세 B1-1)이 있다. 저장된 화면과는 상관없이 알림만 보여 준다.
  */
 
 const SCREENS = 'samgyeong-screens-v1';
@@ -303,4 +304,31 @@ self.addEventListener('fetch', (event) => {
   } else if (TIMETABLE_PATH.test(pathname)) {
     event.respondWith(openTimetable(event, pathname));
   }
+});
+
+/* ---- 알림 종 (명세 B1-1) ---- */
+
+// 받으면 늘 알림을 보여 준다. 보여 주지 않으면 아이폰이 구독을 끊는다.
+// 통행첩 주소, 귀가역, 막차 시각은 넣지 않는다. 서버도 모른다
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    self.registration.showNotification('삼경 · 인정 종', {
+      body: '지금 일어날 시간이에요. 눌러서 통행첩을 열어요',
+      tag: 'samgyeong-bell',
+      icon: '/icons/icon-192.png',
+    }),
+  );
+});
+
+// 열려 있는 통행첩 화면이 있으면 그 창으로, 없으면 /bell이 기기에 켜 둔 종의 통행첩을 찾아 연다
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows.find((c) => PASS_PATH.test(new URL(c.url).pathname));
+      if (open) return open.focus();
+      return self.clients.openWindow('/bell');
+    })().catch(() => {}),
+  );
 });

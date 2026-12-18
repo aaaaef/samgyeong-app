@@ -2,8 +2,9 @@ import { Brand } from '@/shared/Logo';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { isWeekdayService, NOT_WEEKDAY_NOTICE } from '@/contract/calendar';
-import { setDemoMode, useBellTarget, useDemoMode, useDisplayNow } from '@/contract/clock';
+import { displayNow, realNow, setDemoMode, useBellTarget, useDemoMode, useDisplayNow } from '@/contract/clock';
 import { KONKUK_REPORT_HREF, passHref } from '@/contract/links';
+import { serviceInstant } from '@/contract/serviceDay';
 import { hubName } from '@/contract/places';
 import type { BellState, Pass, StationId } from '@/contract/types';
 import { bellState, minutesSince } from '@/core';
@@ -17,6 +18,7 @@ import { PeopleChoice } from '../PeopleChoice';
 import { PlaceCard } from '../PlaceCard';
 import { durationText, instantText, peopleOf, shareText, timeText, type Person } from '../text';
 import { useTimetable } from '../useTimetable';
+import { askPush, PUSH_MAX_AHEAD_MS, PUSH_WORDS, usePushStatus, wantPush } from './bellPush';
 import { chooseMe, turnOffBell, turnOnBell, useBellStore } from './bellStore';
 import { unlockSound } from './toll';
 import { useBell } from './useBell';
@@ -42,7 +44,8 @@ function keepForOffline(token: string): void {
     .catch(() => {});
 }
 
-export function PassView({ pass }: { pass: Pass }) {
+/** pushKey는 알림 종의 공개 키다. 서버에 알림 설정이 없으면 null이고 알림을 묻지 않는다 */
+export function PassView({ pass, pushKey }: { pass: Pass; pushKey: string | null }) {
   const { token } = pass;
   const demo = useDemoMode();
   const now = useDisplayNow();
@@ -84,6 +87,20 @@ export function PassView({ pass }: { pass: Pass }) {
   /** 앞으로 울릴 종. 켠 채로 시각이 지난 뒤에 열었으면 울리지 않는다(B4) */
   const armed = on && ahead(state);
 
+  // 알림 종(B1-1)을 켜 둔 종에 맞춘다. 나를 바꾸거나 시연 시각을 옮기면 다시 보내고, 끄면 지운다.
+  // 같은 값이면 wantPush가 보내지 않으므로 그릴 때마다 불러도 된다
+  const push = usePushStatus(pushKey);
+  const otherBell = store.bell !== null && store.bell.token !== token;
+  useEffect(() => {
+    // 다른 통행첩에서 켠 종의 알림은 건드리지 않는다
+    if (!pushKey || nowMin === null || otherBell) return;
+    const real = realNow().getTime();
+    // 울릴 시각은 실제 시각이다. 시연 모드는 시연 시계가 앞서거나 늦은 만큼 옮긴다
+    const shift = pass.isDemo ? displayNow().getTime() - real : 0;
+    const ringAt = serviceInstant(pass.serviceDate, me.leaveMin) - shift;
+    wantPush(pushKey, armed && ringAt - real <= PUSH_MAX_AHEAD_MS ? ringAt : null);
+  });
+
   const choose = (station: StationId) => {
     const next = people.find((p) => p.station === station)!;
     noteMe(token, station);
@@ -97,6 +114,8 @@ export function PassView({ pass }: { pass: Pass }) {
     setMessage('');
     if (armed) return turnOffBell();
     void unlockSound();
+    // 알림 허락은 이 누름 안에서 묻는다. 기다리지 않는다. 알림이 안 돼도 종은 켜진다
+    askPush(pushKey);
     turnOnBell({ token, station: me.station });
   };
 
@@ -161,7 +180,11 @@ export function PassView({ pass }: { pass: Pass }) {
           <p className={styles.bellWords} aria-live="assertive" data-testid="bell-words">
             {state && nowMin !== null && bellWords(state, me, nowMin)}
           </p>
-          {armed && <p>종을 켰어요. 화면이 꺼지거나 닫히면 제때 울리지 않아요</p>}
+          {armed && (
+            <p data-testid="bell-push-note" data-push={push}>
+              종을 켰어요. {PUSH_WORDS[push]}
+            </p>
+          )}
           {armed && needsTouch && <p>소리가 막혀 있어요. 화면을 한 번 누르면 종소리가 나요</p>}
           {rung && !ahead(state) && <p>종이 한 번 울렸어요</p>}
         </div>

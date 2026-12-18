@@ -16,7 +16,8 @@ type Problem = Exclude<PassLookup['status'], 'ok'>;
  * data-pass-state와 data-pass-expires는 public/sw.js가 읽는다. 열 수 있는 통행첩만
  * 만료 시각과 함께 저장하기 위해서다.
  */
-export function PassScreen({ token, initial }: { token: string; initial: PassLookup }) {
+export function PassScreen(props: { token: string; initial: PassLookup; pushKey?: string | null }) {
+  const { token, initial, pushKey = null } = props;
   const [found, setFound] = useState(initial);
   const ticking = useDisplayNow() !== null;
   if (found.status !== 'ok') return <PassProblem token={token} status={found.status} onFound={setFound} />;
@@ -28,7 +29,7 @@ export function PassScreen({ token, initial }: { token: string; initial: PassLoo
   }
   return (
     <div data-pass-state="ok" data-pass-expires={pass.expiresAt}>
-      <PassView pass={pass} />
+      <PassView pass={pass} pushKey={pushKey} />
     </div>
   );
 }

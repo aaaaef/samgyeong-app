@@ -26,6 +26,7 @@ export const RUNTIME_PACKAGES: readonly PackageLicense[] = [
   { name: 'react-dom', license: 'MIT', role: '화면' },
   { name: 'pg', license: 'MIT', role: 'PostgreSQL 연결' },
   { name: 'qrcode.react', license: 'ISC', role: 'QR 그리기' },
+  { name: 'web-push', license: 'MPL-2.0', role: '알림 종 보내기' },
 ];
 export const FONT_PACKAGE: PackageLicense = {
   name: '@fontsource/noto-serif-kr',
@@ -41,4 +42,5 @@ export const DEV_PACKAGES: readonly PackageLicense[] = [
   { name: '@types/pg', license: 'MIT', role: '타입 선언' },
   { name: '@types/react', license: 'MIT', role: '타입 선언' },
   { name: '@types/react-dom', license: 'MIT', role: '타입 선언' },
+  { name: '@types/web-push', license: 'MIT', role: '타입 선언' },
 ];

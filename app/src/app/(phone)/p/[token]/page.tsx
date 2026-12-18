@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { hubName, memberLabels } from '@/contract/places';
 import { formatMin } from '@/core';
 import { PassScreen } from '@/guest/pass/PassScreen';
+import { pushPublicKey } from '@/server/bellPush';
 import { findPass } from '@/server/passes';
 
 type Props = { params: Promise<{ token: string }> };
@@ -26,5 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { token } = await params;
-  return <PassScreen token={token} initial={await lookup(token)} />;
+  // 알림 종(F13)의 공개 키. 설정이 없으면 null이고 화면은 알림과 관련된 요청을 보내지 않는다
+  return <PassScreen token={token} initial={await lookup(token)} pushKey={pushPublicKey()} />;
 }

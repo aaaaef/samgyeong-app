@@ -16,7 +16,7 @@ export default async function setup(project: TestProject): Promise<void> {
     if (found.rowCount === 0) await client.query(`create database "${name}"`);
   });
   await withClient(url.href, (client) =>
-    client.query('drop table if exists passes, return_records, qr_events, report_rollup'),
+    client.query('drop table if exists passes, return_records, qr_events, report_rollup, bell_pushes'),
   );
   await initDb(url.href);
 }
