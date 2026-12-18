@@ -102,10 +102,6 @@
   margin: -10px -16px 0;
 }
 
-.defs {
-  position: absolute;
-}
-
 .scene {
   position: relative;
   width: 100%;
@@ -281,9 +277,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  opacity: 0.75;
   pointer-events: none;
-  mix-blend-mode: overlay;
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
 }
@@ -294,12 +288,13 @@
   bottom: 0;
   left: -100%;
   width: 300%;
+  opacity: 0.18;
   background: linear-gradient(105deg, transparent 34%, #ff6fb2 42%, #4ff0e0 50%, #a98cff 58%, transparent 66%);
   transform: translateX(calc((var(--px, 0.5) - 0.5) * 30%));
 }
 
 /* 종이 울리면 빛 고리 한 장이 종에서 번져 나가며 도시를 훑는다 */
-.scene :global(.jg-flash) i {
+.scene :global(.jg-shine) :global(.jg-flash) {
   top: 66.6%;
   bottom: auto;
   left: 35.4%;
@@ -312,8 +307,8 @@
   transform: none;
 }
 
-.home:global(.jg-ringing) :global(.jg-flash) i,
-.home :global(.jg-ringing) :global(.jg-flash) i {
+.home:global(.jg-ringing) :global(.jg-shine) :global(.jg-flash),
+.home :global(.jg-ringing) :global(.jg-shine) :global(.jg-flash) {
   animation: flash 1.2s ease-out both;
 }
 

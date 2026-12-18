@@ -10,7 +10,7 @@ const shop = (page: Page) => page.getByTestId('start-shop');
 const path = (page: Page) => new URL(page.url()).pathname;
 
 /**
- * 대문을 열고 화면 코드가 움직일 때까지 기다린다. 그림은 화면 코드가 짓는다.
+ * 대문을 열고 화면 코드가 움직일 때까지 기다린다. 건물이 뜨면 창과 누르는 자리가 생긴다.
  * 시연 모드는 S1을 먼저 열어 예시 일행(대화·부평)을 넣어 둔다. 대문은 이미 있는 일행을 건드리지 않는다.
  * fresh면 대문부터 연다. 그러면 S1은 빈 일행으로 시작한다.
  */
@@ -376,4 +376,38 @@ test('넓은 화면에서도 휴대폰 틀 안에 있고 아무 곳이나 누르
   await page.mouse.click(frame.x + 30, gate.y + 30);
   await expect(page.getByTestId('top-hub')).toBeVisible();
   expect(path(page)).toBe('/');
+});
+
+test('캔버스를 쓸 수 없어도 대문과 첫 화면의 야경이 다시 열린다', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 375, height: 635 });
+  await page.addInitScript(() => {
+    // SVG를 캔버스에 그릴 수 없는 환경에서도 무늬가 빠지지 않아야 한다.
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
+  });
+
+  const checkArt = async () => {
+    await expect(page.locator('main .jg-win.jg-on').first()).toBeAttached();
+    const images = page.locator('main img:is(.jg-layer, .jg-moon, .jg-bell, .jg-train)');
+    await expect(images).toHaveCount(5);
+    const ready = await images.evaluateAll(async (nodes: HTMLImageElement[]) => {
+      await Promise.all(nodes.map((img) => img.decode()));
+      return nodes.every((img) => img.naturalWidth > 0 && new URL(img.src).origin === location.origin);
+    });
+    expect(ready).toBe(true);
+  };
+
+  await open(page, 1, true);
+  await checkArt();
+  await expect(page.locator('.jg-shine')).toHaveCount(0);
+  await enter(page).click();
+  await expect(page.getByTestId('add-member')).toBeVisible();
+  await expect(page.getByTestId('intro')).toHaveCount(0);
+  await checkArt();
+  await page.goBack();
+  await expect(enter(page)).toBeVisible();
+  await checkArt();
+  await page.reload();
+  await checkArt();
+  expect(errors).toEqual([]);
 });

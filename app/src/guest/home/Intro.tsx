@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import styles from './home.module.css';
 import { START_HREF } from '@/contract/links';
 import { Logo } from '@/shared/Logo';
-import { lightUp, restart, type Scene } from './scene';
+import { restart } from './scene';
+import { SceneArt } from './SceneArt';
 
 /** 인트로의 길이 (명세 S1) */
 export const INTRO_MS = 1900;
@@ -35,9 +36,8 @@ export function shouldPlayIntro(): boolean {
  * 도시가 떠오르고 '삼경' 글자가 그려지고 종이 한 번 흔들린다. 장식이라 읽어 주기에서 빼고,
  * 누르기를 막지 않는다(pointer-events: none). 아래 화면을 그대로 누를 수 있다.
  */
-export function Intro({ scene, onDone }: { scene: Scene | null; onDone: () => void }) {
+export function Intro({ onDone }: { onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const art = useMemo(() => (scene ? { __html: scene.html } : undefined), [scene]);
   const done = useRef(onDone);
   done.current = onDone;
 
@@ -48,14 +48,13 @@ export function Intro({ scene, onDone }: { scene: Scene | null; onDone: () => vo
 
   useEffect(() => {
     const el = box.current;
-    if (!scene || !el) return;
-    lightUp(el, 0.7);
+    if (!el) return;
     const timers = [
       window.setTimeout(() => restart(el, 'jg-run'), 150),
       window.setTimeout(() => restart(el, 'jg-ringing'), 850),
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [scene]);
+  }, []);
 
   return (
     <div className={styles.intro} aria-hidden="true" data-testid="intro">
@@ -64,7 +63,9 @@ export function Intro({ scene, onDone }: { scene: Scene | null; onDone: () => vo
         <Logo draw />
         <p lang="zh-Hant">三更</p>
       </div>
-      <div ref={box} className={`${styles.scene} ${styles.introScene}`} dangerouslySetInnerHTML={art} />
+      <div ref={box} className={`${styles.scene} ${styles.introScene}`}>
+        <SceneArt ratio={0.7} />
+      </div>
     </div>
   );
 }

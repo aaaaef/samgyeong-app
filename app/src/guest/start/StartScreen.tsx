@@ -5,12 +5,9 @@ import { useEffect } from 'react';
 import { useDemoMode } from '@/contract/clock';
 import { KONKUK_REPORT_HREF, SEOUL_REPORT_HREF, shopPreviewHref } from '@/contract/links';
 import { startDemoEmpty } from '@/contract/party';
-import { CityScene, useScene } from '@/guest/home/CityScene';
+import { CityScene } from '@/guest/home/CityScene';
 import { Logo } from '@/shared/Logo';
 import styles from './start.module.css';
-
-/** 대문에서는 그림이 눌리지 않는다. 화면을 덮는 링크가 먼저 받는다 */
-const still = () => {};
 
 /**
  * 대문 (명세 '대문'). 손님, 점주, 서울시가 들어오는 문을 나눈다.
@@ -19,7 +16,6 @@ const still = () => {};
  * 시연 모드에서 대문으로 처음 들어온 탭은 예시 일행 없이 빈 S1에서 시작한다.
  */
 export function StartScreen() {
-  const scene = useScene();
   const demo = useDemoMode();
   useEffect(() => {
     if (demo) startDemoEmpty();
@@ -33,7 +29,7 @@ export function StartScreen() {
       </h1>
       <p className={styles.line}>막차 전까지, 가장 오래 함께</p>
       <div className={styles.city}>
-        <CityScene scene={scene} depth={0} onBell={still} />
+        <CityScene depth={0} />
       </div>
       <Link href="/" className={styles.enter} data-testid="start-enter">
         화면을 누르면 시작해요

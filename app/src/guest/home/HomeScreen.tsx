@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { preload } from 'react-dom';
+import panel from './art/panel.webp';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isWeekdayService } from '@/contract/calendar';
 import { useDisplayNow } from '@/contract/clock';
@@ -18,7 +20,7 @@ import {
 import type { ChangeReason, HubResult, StationId, Timetable } from '@/contract/types';
 import { explainChange, rankHubs, serviceClock } from '@/core';
 import { TimetableNote } from '@/shared/TimetableNote';
-import { CityScene, useScene } from './CityScene';
+import { CityScene } from './CityScene';
 import styles from './home.module.css';
 import { Intro, shouldPlayIntro } from './Intro';
 import { Brand } from '@/shared/Logo';
@@ -48,7 +50,8 @@ export function HomeScreen() {
   const answer = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const tilt = useRef<HTMLDivElement>(null);
-  const scene = useScene();
+  // 오프라인 조회에서도 일행을 추가하면 종 판이 필요하다. 저장할 HTML에 주소를 남긴다.
+  preload(panel.src, { as: 'image' });
   /** 인트로를 튼 횟수. 0이면 틀지 않는다 */
   const [intro, setIntro] = useState(0);
   const now = useDisplayNow();
@@ -136,7 +139,7 @@ export function HomeScreen() {
 
   return (
     <div ref={root} className={styles.home}>
-      {intro > 0 && <Intro key={intro} scene={scene} onDone={() => setIntro(0)} />}
+      {intro > 0 && <Intro key={intro} onDone={() => setIntro(0)} />}
       <header className={styles.head}>
         <div className={styles.brand}>
           <Brand />
@@ -184,7 +187,7 @@ export function HomeScreen() {
             친구들과 <strong className={styles.nacreText}>가장 오래</strong> 함께 있을 동네를 찾아보세요.
           </p>
         )}
-        <CityScene scene={scene} depth={depth} onBell={ring} />
+        <CityScene depth={depth} onBell={ring} />
       </header>
 
       <div ref={answer} className={styles.answer}>
@@ -211,7 +214,7 @@ export function HomeScreen() {
         <div aria-live="polite">
           {count > 1 && top && (
             <div ref={tilt} className={styles.tilt}>
-              <TopCard top={top} tied={tied} walkMin={walkMin} reason={reason} panel={scene?.panel ?? null} />
+              <TopCard top={top} tied={tied} walkMin={walkMin} reason={reason} />
             </div>
           )}
           {reason && results && <Reason reason={reason} results={results} />}

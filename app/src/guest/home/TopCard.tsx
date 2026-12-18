@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { useMemo } from 'react';
+import panel from './art/panel.webp';
+import bell from './art/bell.webp';
 import { makeHref } from '@/contract/links';
 import { BUFFER_MIN, hubName, memberLabels } from '@/contract/places';
 import type { ChangeReason, HubResult } from '@/contract/types';
@@ -13,14 +14,10 @@ interface Props {
   tied: HubResult[];
   walkMin: number;
   reason: ChangeReason | null;
-  /** 구운 종 판 그림(scene.panel). 다 구워지기 전에는 null이다 */
-  panel: string | null;
 }
 
 /** 1위 동네와 일어날 시각. 화면에서 가장 큰 글자는 첫 인정 종이다 */
-export function TopCard({ top, tied, walkMin, reason, panel }: Props) {
-  // 같은 객체를 넘겨야 React가 그림을 다시 끼우지 않는다
-  const panelArt = useMemo(() => (panel ? { __html: panel } : undefined), [panel]);
+export function TopCard({ top, tied, walkMin, reason }: Props) {
   const leave = formatMin(top.groupLeaveMin!);
   const first = memberLabels(top.firstLeavers.map((i) => top.members[i]!.station));
   const everyone = top.firstLeavers.length === top.members.length;
@@ -58,7 +55,10 @@ export function TopCard({ top, tied, walkMin, reason, panel }: Props) {
         </span>{' '}
         · 도보 {walkMin}분 · 여유 {BUFFER_MIN}분
       </p>
-      <span className={styles.panel} aria-hidden="true" dangerouslySetInnerHTML={panelArt} />
+      <span className={styles.panel} aria-hidden="true">
+        <img className="jg-panel" src={panel.src} alt="" />
+        <img className="jg-panel-bell jg-swing" src={bell.src} alt="" />
+      </span>
       <span className={styles.stamp} aria-hidden="true" lang="zh-Hant">
         三更
       </span>
