@@ -347,6 +347,9 @@ function Recommendation({ result, members }: { result: EventComparison; members:
       data-min={recommended?.startMin ?? ''}
     >
       <h2>추천 시각</h2>
+      <span className={styles.pickSeal} aria-hidden="true" lang="zh-Hant">
+        鐘
+      </span>
       {recommended && (
         <>
           <EventTimes result={recommended} />

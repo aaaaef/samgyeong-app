@@ -1,5 +1,6 @@
 'use client';
 
+import { Brand } from '@/shared/Logo';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { PassLookup } from '@/contract/api';
@@ -68,7 +69,7 @@ function PassProblem(props: { token: string; status: Problem; onFound(found: Pas
     <div className={styles.screen} data-pass-state={status} data-testid="pass-problem">
       <p className={styles.brand}>
         <Link href="/">
-          삼경 <span lang="zh-Hant">三更</span>
+          <Brand />
         </Link>
       </p>
       <h1>{title}</h1>

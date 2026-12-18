@@ -1,0 +1,74 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand span[lang] {
+  color: var(--pearl-dim);
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+/* 로고 그림이 '삼경'을 보여 주므로 글자는 읽어 주기에만 남긴다 */
+.brandName {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.logo {
+  display: block;
+  width: 58px;
+  height: 29px;
+}
+
+.logoDraw {
+  width: 176px;
+  height: 88px;
+  margin: 0 auto;
+  filter: drop-shadow(0 0 14px rgb(190 200 255 / 35%));
+}
+
+.logoDraw path,
+.logoDraw rect,
+.logoDraw ellipse {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.55s ease-out forwards;
+}
+
+.logoDraw g > :nth-child(1) {
+  animation-delay: 0.15s;
+}
+
+.logoDraw g > :nth-child(2) {
+  animation-delay: 0.27s;
+}
+
+.logoDraw g > :nth-child(3) {
+  animation-delay: 0.39s;
+}
+
+.logoDraw g > :nth-child(4) {
+  animation-delay: 0.5s;
+}
+
+.logoDraw g > :nth-child(5) {
+  animation-delay: 0.6s;
+}
+
+.logoDraw g > :nth-child(6) {
+  animation-delay: 0.7s;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

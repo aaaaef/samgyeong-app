@@ -2,6 +2,7 @@
 
 import { shopHref } from '@/contract/links';
 import { findShop, hubName } from '@/contract/places';
+import { BellIcon } from '@/guest/BellIcon';
 import { QrCode } from '@/shared/QrCode';
 import { usePublicBaseUrl } from '@/shared/usePublicBaseUrl';
 import styles from './plate.module.css';
@@ -24,6 +25,7 @@ export function QrPlate({ shopId }: { shopId: string }) {
       <div className={styles.frame}>
         <article className={styles.plate} data-testid="qr-plate" data-url={url}>
           <div className={styles.border}>
+            <BellIcon className={styles.bell} />
             <h1>{shop.name}</h1>
             <p className={styles.walk}>
               {hubName(shop.hub)}역까지 걸어서 {shop.walkMin}분
@@ -32,6 +34,12 @@ export function QrPlate({ shopId }: { shopId: string }) {
               {url && <QrCode value={url} size={300} label={`${shop.name} QR`} />}
             </div>
             <p className={styles.slogan}>막차까지 안심하고 머무세요</p>
+            <span className={styles.vert} aria-hidden="true" lang="zh-Hant">
+              人定鐘
+            </span>
+            <span className={styles.stamp} aria-hidden="true" lang="zh-Hant">
+              鐘
+            </span>
           </div>
         </article>
       </div>

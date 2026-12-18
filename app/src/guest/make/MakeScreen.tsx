@@ -1,5 +1,6 @@
 'use client';
 
+import { Brand } from '@/shared/Logo';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -276,7 +277,7 @@ function Frame({ title, children }: { title: string; children?: React.ReactNode 
     <div className={styles.screen}>
       <p className={styles.brand}>
         <Link href="/">
-          삼경 <span lang="zh-Hant">三更</span>
+          <Brand />
         </Link>
       </p>
       <OutboxNotice />
@@ -325,7 +326,7 @@ function UnsavedPass({ unsaved, onAgain }: { unsaved: Unsaved; onAgain(): void }
     <div className={styles.screen}>
       <p className={styles.brand}>
         <Link href="/">
-          삼경 <span lang="zh-Hant">三更</span>
+          <Brand />
         </Link>
       </p>
       <OutboxNotice skipKey={unsaved.key} />

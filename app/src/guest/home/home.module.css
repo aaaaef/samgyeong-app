@@ -1,10 +1,11 @@
-/* S1 첫 화면. 색은 globals.css의 다섯 가지를 쓰고, 여기서는 그 사이 색만 더한다 */
+/* S1 첫 화면. 색과 재료는 globals.css의 것을 쓴다: 흑칠 바탕, 한지 문서, 자개 띠 */
 .home {
-  --night: #28335a; /* 쪽빛보다 밝은 강물과 칸 */
-  --dim: #c3bfb9; /* 쪽빛 위의 보조 글자 */
-  --line: rgb(235 225 201 / 22%);
-  --ink-soft: #5a4f40; /* 한지 위의 보조 글자 */
+  --dim: var(--pearl-dim); /* 흑칠 위의 보조 글자 */
+  --line: var(--lacquer-line);
+  --lamp: #ffcf96; /* 창의 불빛 */
   padding: 0 16px;
+  /* 카드가 넘어올 때 원근 때문에 잠깐 넓어져도 화면을 옆으로 밀지 않는다. clip은 아래 버튼의 sticky를 막지 않는다 */
+  overflow-x: clip;
   touch-action: manipulation;
 }
 
@@ -18,70 +19,438 @@
 }
 
 .home h2 {
-  font-size: 18px;
+  font-size: 21px;
 }
 
 /* ---- 머리 ---- */
 
+.head {
+  position: relative;
+}
+
 .brand {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
-  color: var(--brass);
-  font-family: var(--serif);
-  font-weight: 700;
 }
 
-.brand span {
-  margin-left: 2px;
-  font-size: 13px;
+.headButtons {
+  display: flex;
+  align-items: center;
 }
 
 .reset {
-  padding: 0 0 0 12px;
+  padding: 0 6px;
   color: var(--dim);
-  font-family: var(--sans);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
+}
+
+.replay {
+  display: grid;
+  width: 44px;
+  place-items: center;
+  color: var(--dim);
 }
 
 .head h1 {
-  font-size: 23px;
-  line-height: 1.3;
+  position: relative;
+  z-index: 2;
+  margin-top: 6px;
+  font-size: 27px;
+  letter-spacing: -0.2px;
+  line-height: 1.36;
+  text-shadow: 0 2px 14px var(--lacquer);
+}
+
+/* 자개 글자. 장식이고 뜻은 글자 그대로다 */
+.nacreText,
+.reason > p strong,
+.ranks li[data-best='true'] .rowTime {
+  background: var(--nacre);
+  background-size: 260% 100%;
+  background-position: 30% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nacreText {
+  text-shadow: none;
 }
 
 .lead {
-  margin-top: 4px;
+  position: relative;
+  z-index: 2;
+  max-width: 200px;
+  margin-top: 6px;
   color: var(--dim);
   font-size: 14px;
-  letter-spacing: -0.02em;
+  text-shadow: 0 1px 10px var(--lacquer);
+}
+
+/* ---- 자개 도시 그림 ---- */
+
+.art {
+  position: relative;
+  margin: -58px -16px 0;
+}
+
+.defs {
+  position: absolute;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 390 / 205;
+  /* 지나가는 열차와 번지는 빛이 화면을 옆으로 밀지 않게 한다 */
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.scene :global(.jg-layer) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene img {
+  position: absolute;
+  pointer-events: none;
+}
+
+.scene :global(.jg-hit) {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.scene :global(.jg-win) {
+  fill: var(--lamp);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.scene :global(.jg-twinkle:not(.jg-on)) {
+  animation: light 3.4s ease-in-out infinite alternate;
+}
+
+.scene :global(.jg-win.jg-on) {
+  opacity: 1;
+}
+
+.scene:global(.jg-paused) :global(.jg-win) {
+  animation-play-state: paused;
+}
+
+@keyframes light {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  76%,
+  100% {
+    opacity: 0.85;
+  }
+}
+
+.scene :global(.jg-moon) {
+  top: 0;
+  left: 68.2%;
+  width: 27.7%;
+  transform: translateY(20%);
+  transition: transform 1.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.scene :global(.jg-bell) {
+  top: 52.49%;
+  left: 29.59%;
+  width: 11.52%;
+}
+
+.scene :global(.jg-train) {
+  top: 73.17%;
+  left: 0;
+  width: 35.64%;
+  transform: translateX(-110%);
+}
+
+.scene:global(.jg-run) :global(.jg-train) {
+  animation: train 2.8s linear both;
+}
+
+@keyframes train {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+/* 종이 흔들린다. 그림의 종과 카드의 종 판이 함께 움직인다 */
+.home :global(.jg-swing) {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.home:global(.jg-ringing) :global(.jg-swing),
+.home :global(.jg-ringing) :global(.jg-swing) {
+  animation: swing 1.5s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+@keyframes swing {
+  12% {
+    transform: rotate(9deg);
+  }
+  34% {
+    transform: rotate(-7deg);
+  }
+  56% {
+    transform: rotate(4.5deg);
+  }
+  76% {
+    transform: rotate(-2.5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.scene :global(.jg-ripples) {
+  position: absolute;
+  top: 57.5%;
+  left: 30.6%;
+  width: 9.6%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.scene :global(.jg-ripple) {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #d9cdfb;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.scene :global(.jg-ripple:nth-child(2)) {
+  border-color: #bff0e2;
+}
+
+.scene :global(.jg-ripple:nth-child(3)) {
+  border-color: #f9cfe2;
+}
+
+.home:global(.jg-ringing) :global(.jg-ripple),
+.home :global(.jg-ringing) :global(.jg-ripple) {
+  animation: ripple 1.5s ease-out both;
+}
+
+.home :global(.jg-ripple:nth-child(2)) {
+  animation-delay: 0.22s !important;
+}
+
+.home :global(.jg-ripple:nth-child(3)) {
+  animation-delay: 0.44s !important;
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.6);
+  }
+}
+
+/* 빛이 오는 쪽에 따라 자개 위로 빛 띠가 지나간다. 띠의 위치만 옮기므로 그림을 다시 칠하지 않는다 */
+.scene :global(.jg-shine) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.75;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.scene :global(.jg-shine) i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -100%;
+  width: 300%;
+  background: linear-gradient(105deg, transparent 34%, #ff6fb2 42%, #4ff0e0 50%, #a98cff 58%, transparent 66%);
+  transform: translateX(calc((var(--px, 0.5) - 0.5) * 30%));
+}
+
+/* 종이 울리면 빛 고리 한 장이 종에서 번져 나가며 도시를 훑는다 */
+.scene :global(.jg-flash) i {
+  top: 66.6%;
+  bottom: auto;
+  left: 35.4%;
+  width: 60%;
+  aspect-ratio: 1;
+  margin: -30% 0 0 -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 38%, #fff 54%, #ffe2a6 62%, transparent 72%);
+  opacity: 0;
+  transform: none;
+}
+
+.home:global(.jg-ringing) :global(.jg-flash) i,
+.home :global(.jg-ringing) :global(.jg-flash) i {
+  animation: flash 1.2s ease-out both;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 1;
+    transform: scale(0.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.6);
+  }
+}
+
+.hint {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: 2px;
+  padding: 1px 8px;
+  border-radius: 2px;
+  background: rgb(11 12 18 / 78%);
+  color: var(--dim);
+  font-size: 12px;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.hint[data-touched='true'] {
+  opacity: 0;
+}
+
+/* ---- 인트로 (1.9초). 누르기를 막지 않는다 ---- */
+
+.intro {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 46% at 50% 62%, #1d2036 0%, rgb(29 32 54 / 0%) 72%),
+    var(--lacquer);
+  pointer-events: none;
+  animation: introOut 0.35s ease-in 1.55s forwards;
+}
+
+/* 인트로의 그림은 눌리지 않는다. 그 아래의 화면이 눌려야 한다 */
+.intro .scene :global(.jg-hit) {
+  pointer-events: none;
+}
+
+.introFrame {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--lacquer), var(--lacquer)) padding-box,
+    var(--nacre) border-box;
+  opacity: 0.9;
+}
+
+.introLogo {
+  position: absolute;
+  top: 24%;
+  right: 0;
+  left: 0;
+  text-align: center;
+}
+
+.introLogo p {
+  margin-top: 10px;
+  padding-left: 12px;
+  color: var(--dim);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  opacity: 0;
+  animation: fade 0.4s ease-out 0.85s forwards;
+}
+
+.introScene {
+  position: absolute;
+  right: -8%;
+  bottom: 3%;
+  left: -29%;
+  width: auto;
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes introOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* ---- 일행 ---- */
 
 .answer {
   /* 아래에 붙는 버튼에 가리지 않는 만큼만 스크롤한다 */
-  scroll-margin: 8px 0 88px;
+  scroll-margin: 8px 0 96px;
 }
 
 .party {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 10px !important;
+  padding-top: 4px !important;
 }
 
+/* 이름표: 자개 띠를 두른 흑칠 조각. globals.css의 .m-inlay와 같은 재료다 */
 .party li {
   display: flex;
   align-items: center;
-  padding-left: 12px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--night);
+  padding-left: 14px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
+    var(--nacre) border-box var(--lacquer-2);
+  background-size: auto, 260% 260%;
+  color: var(--pearl);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .party button {
@@ -91,66 +460,90 @@
   color: var(--dim);
 }
 
-/* ---- 1위 동네 ---- */
+/* ---- 1위 동네: 흑칠에 끼운 한지 한 장. 테두리는 자개 띠, 오른쪽에 자개로 박은 종 ---- */
+
+.tilt {
+  margin-top: 14px;
+  perspective: 900px;
+}
 
 .card {
+  composes: m-doc from global;
   position: relative;
   display: block;
-  margin-top: 10px;
-  padding: 14px 16px 12px;
-  overflow: hidden;
-  border-radius: 4px;
-  outline: 1px solid var(--ink);
-  outline-offset: -6px;
-  background: var(--paper);
-  color: var(--ink);
+  padding: 14px 14px 13px 16px;
   text-decoration: none;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
 }
 
 .card:focus-visible {
-  outline: 3px solid var(--brass);
+  outline: 3px solid var(--pearl);
   outline-offset: 2px;
 }
 
 .place {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 0 8px;
+  gap: 4px 10px;
+  margin-right: 104px;
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 34px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.15;
 }
 
+/* 인주는 1위 표시와 도장에만 쓴다 */
 .rankTag {
-  align-self: center;
-  padding: 1px 7px;
-  border-radius: 3px;
+  display: inline-grid;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 2px;
   background: var(--seal);
-  color: #fff;
-  font-family: var(--sans);
-  font-size: 13px;
+  color: var(--seal-text);
+  font-size: 14px;
+  white-space: nowrap;
+  transform: rotate(-4deg);
 }
 
 .oldPlace {
   color: var(--ink-soft);
-  font-size: 15px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.place strong {
+  font-weight: 700;
+  flex: 0 0 auto;
 }
 
 .leaveLabel {
-  margin-top: 4px;
+  margin-top: 8px;
+  color: var(--ink-soft);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .leave {
+  margin: 2px 0 8px -3px;
   font-family: var(--serif);
-  font-size: 84px;
+  font-size: clamp(64px, 19.5vw, 80px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -1px;
   line-height: 1;
+}
+
+/* 넓은 화면의 휴대폰 틀은 430px이다 */
+@media (min-width: 431px) {
+  .leave {
+    font-size: 80px;
+  }
 }
 
 .nextDay {
@@ -160,77 +553,112 @@
   line-height: 1.2;
 }
 
+/* 오른쪽 아래 도장 자리를 비운다 */
 .who {
-  margin-top: 6px;
+  margin-right: 56px;
+  padding-top: 8px;
+  border-top: 1px solid var(--paper-edge);
   font-size: 16px;
   font-weight: 700;
 }
 
 .formula {
+  margin-right: 52px;
   color: var(--ink-soft);
   font-size: 14px;
 }
 
-.bell {
+/* 흑칠 판에 자개로 박은 종각과 인정 종. 장식이다 */
+.panel {
   position: absolute;
-  top: 48px;
-  right: 18px;
-  width: 58px;
-  color: #8a6a2c;
-  transform-origin: 50% 4px;
+  top: 14px;
+  right: 14px;
+  width: 92px;
+  height: 128px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: radial-gradient(circle at 40% 25%, #23263a, var(--lacquer) 75%);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 3px var(--paper),
+    0 0 0 3.5px rgb(42 37 31 / 55%),
+    0 6px 12px rgb(42 37 31 / 35%);
+  pointer-events: none;
 }
 
+.panel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 인주 도장 三更. 장식이라 화면 읽기에서 빠진다 */
+.stamp {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  display: grid;
+  width: 36px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid var(--seal);
+  border-radius: 3px;
+  color: var(--seal);
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.05;
+  pointer-events: none;
+  transform: rotate(-6deg);
+  user-select: none;
+  writing-mode: vertical-rl;
+}
+
+/* 1위가 바뀌면 카드가 넘어오고 도장이 찍힌다 */
 .cardChanged {
-  animation: arrive 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation: flip 380ms ease-out both;
 }
 
-.cardChanged .bell {
-  animation: toll 1.5s ease-out 150ms;
+.cardChanged .stamp {
+  animation: press 0.5s ease-out 0.3s both;
 }
 
-@keyframes arrive {
+@keyframes flip {
   from {
-    opacity: 0.2;
-    transform: translateY(14px);
+    transform: rotateX(-88deg);
   }
 }
 
-@keyframes toll {
-  15% {
-    transform: rotate(13deg);
-  }
-  35% {
-    transform: rotate(-10deg);
-  }
-  55% {
-    transform: rotate(6deg);
-  }
-  75% {
-    transform: rotate(-3deg);
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: rotate(-16deg) scale(1.9);
   }
 }
 
-/* ---- 바뀐 이유 ---- */
+/* ---- 바뀐 이유: 자개 띠를 두른 흑칠 쪽지 ---- */
 
 .reason {
-  padding: 10px 0 2px;
+  composes: m-inlay from global;
+  margin-top: 10px;
+  padding: 10px 14px;
 }
 
 .reason > p {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.45;
-  text-wrap: balance;
+  color: var(--pearl);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .reason > p strong {
+  font-weight: 700;
   white-space: nowrap;
-  color: var(--brass);
 }
 
 .reason dl {
   margin-top: 6px;
-  font-size: 14px;
+  color: var(--dim);
+  font-size: 13px;
 }
 
 .reason dl > div {
@@ -241,6 +669,7 @@
 }
 
 .reason dd {
+  color: var(--pearl);
   font-family: var(--serif);
   font-weight: 700;
 }
@@ -253,13 +682,13 @@
 
 .gauge i {
   width: 52%;
-  height: 8px;
-  background: #8b8ea3;
+  height: 6px;
+  background: #6f7088;
 }
 
 .gauge b {
   padding: 0 6px;
-  background: var(--brass);
+  background: var(--nacre) var(--nacre-flat);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 12px;
@@ -267,18 +696,17 @@
 }
 
 .notice {
+  composes: m-inlay from global;
   margin-top: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--brass);
-  border-radius: 4px;
 }
 
 .notice button {
   display: block;
   margin-top: 8px;
   padding: 0 16px;
-  border: 1px solid var(--paper);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
 }
 
 /* ---- 다른 화면 ---- */
@@ -287,29 +715,34 @@
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .more a {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 44px;
   min-height: 44px;
-  color: var(--dim);
+  color: var(--pearl);
   text-underline-offset: 4px;
   white-space: nowrap;
 }
 
 .more small {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--dim);
   font-size: 12px;
 }
 
-/* ---- 동네 비교 ---- */
+/* ---- 동네 순위 ---- */
 
 .compare {
+  margin-top: 8px;
   padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .compareHead {
@@ -327,170 +760,122 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: 12px;
   font-size: 15px;
 }
 
 .walk > div {
   display: flex;
   align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--lacquer), var(--lacquer)) padding-box,
+    var(--nacre) border-box var(--lacquer);
+  background-size: auto, 260% 260%;
 }
 
 .walk button {
-  width: 46px;
+  width: 48px;
   font-size: 20px;
 }
 
 .walk button:disabled {
-  color: #9c9ca6;
+  color: var(--muted);
 }
 
 .walk output {
-  min-width: 48px;
+  min-width: 44px;
   font-weight: 700;
   text-align: center;
 }
 
-.map {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  text-anchor: middle;
-}
-
-.river {
-  fill: none;
-  stroke: var(--night);
-  stroke-width: 24;
-}
-
-.riverName {
-  fill: var(--dim);
-  font-size: 12px;
-}
-
-.line2 {
-  fill: none;
-  stroke: var(--brass);
-  stroke-dasharray: 2 5;
-  stroke-width: 1.5;
-  opacity: 0.6;
-}
-
-.lamp {
-  fill: var(--indigo);
-  stroke: var(--paper);
-  stroke-width: 1.5;
-}
-
-.lampRank {
-  fill: var(--paper);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.spotName,
-.spotTime {
-  fill: var(--paper);
-  stroke: var(--indigo);
-  stroke-width: 4;
-  font-size: 12px;
-  paint-order: stroke;
-}
-
-.spotTime {
-  font-family: var(--serif);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.halo {
-  fill: var(--brass);
-  opacity: 0.22;
-}
-
-.spotTop .lamp {
-  fill: var(--brass);
-  stroke: none;
-}
-
-.spotTop .lampRank {
-  fill: var(--ink);
-}
-
-.spotTop .spotName {
-  font-weight: 700;
-}
-
-.spotTop .spotTime {
-  fill: var(--brass);
-  font-size: 19px;
-}
-
-.spotUnknown .lamp {
-  stroke: #9c9ca6;
-  stroke-dasharray: 3 3;
-}
-
-.spotUnknown text {
-  fill: #b0afb3;
-}
-
+/* 어두운 줄 목록. 동네를 누르면 S2로 가고 오른쪽 단추로 펼친다 */
 .ranks {
-  margin-top: 4px !important;
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--ink);
+  margin-top: 14px !important;
 }
 
-.ranks li + li {
-  border-top: 1px solid rgb(42 37 31 / 18%);
+.ranks li {
+  border-top: 1px solid var(--line);
+}
+
+.ranks li:first-child,
+.ranks li[data-best='true'],
+.ranks li[data-best='true'] + li {
+  border-top: 0;
+}
+
+.rowLine {
+  display: flex;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+/* 1위 줄은 자개 띠 테두리와 글자 '1위'로 함께 알린다 */
+.ranks li[data-best='true'] .rowLine {
+  background:
+    linear-gradient(var(--lacquer-2), var(--lacquer-2)) padding-box,
+    var(--nacre) border-box var(--lacquer-2);
+  background-size: auto, 260% 260%;
+}
+
+.ranks li[data-best='true'] + li[data-best='true'] {
+  margin-top: 6px;
 }
 
 .row,
 .rowUnknown {
-  display: flex;
+  display: grid;
+  flex: 1;
   align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 6px 14px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 0 8px 10px;
+  grid-template-columns: 46px 1fr auto;
+  color: var(--pearl);
   text-decoration: none;
 }
 
+.rowUnknown {
+  padding-right: 10px;
+}
+
 .row:active {
-  background: #dccfb0;
+  background: var(--lacquer-2);
 }
 
 .rowRank {
-  flex: 0 0 32px;
+  color: var(--dim);
+  font-family: var(--serif);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
 }
 
+.ranks li[data-best='true'] .rowRank {
+  color: var(--pearl);
+}
+
 .rowRank small {
   display: block;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .rowName {
-  flex: 1;
   min-width: 0;
 }
 
 .rowName strong {
   display: block;
-  font-family: var(--serif);
   font-size: 17px;
+  font-weight: 500;
   line-height: 1.3;
 }
 
 .rowName small {
   display: block;
-  color: var(--ink-soft);
+  color: var(--dim);
   font-size: 13px;
   line-height: 1.35;
 }
@@ -502,10 +887,62 @@
   font-variant-numeric: tabular-nums;
 }
 
+.ranks li[data-best='true'] .rowTime {
+  font-size: 26px;
+}
+
+.rowMore {
+  display: grid;
+  flex: none;
+  width: 44px;
+  place-items: center;
+  color: var(--dim);
+}
+
+.rowMore svg {
+  transition: transform 0.25s;
+}
+
+.rowMore[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.rowDetail {
+  padding: 0 10px 12px 57px;
+  color: var(--dim);
+  font-size: 13px;
+  animation: unfold 0.35s ease both;
+}
+
+.rowLength {
+  display: block;
+  height: 6px;
+  margin: 6px 0 8px;
+  border-radius: 1px;
+  background: var(--nacre) var(--nacre-flat);
+  background-size: 260% 100%;
+  transform-origin: 0 50%;
+  animation: grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* 흐리게 하되 글자는 읽을 수 있게 둔다 */
-.rowUnknown {
-  background: #d9d1be;
-  color: #5c564c;
+.rowUnknown,
+.rowUnknown .rowRank,
+.rowUnknown small {
+  color: var(--muted);
 }
 
 .rowUnknown strong {
@@ -521,9 +958,9 @@
 
 .noteAlert {
   padding: 10px 12px;
-  border: 1px solid var(--brass);
-  border-radius: 4px;
-  color: var(--paper);
+  border: 1px solid var(--pearl-dim);
+  border-radius: 2px;
+  color: var(--pearl);
 }
 
 /* ---- 아래에 붙는 버튼 ---- */
@@ -532,10 +969,9 @@
   position: sticky;
   z-index: 1;
   bottom: 0;
-  margin: 16px -16px 0;
-  padding: 10px 16px;
-  border-top: 1px solid var(--line);
-  background: var(--indigo);
+  margin: 18px -16px 0;
+  padding: 16px 16px 12px;
+  background: linear-gradient(180deg, rgb(11 12 18 / 0%), var(--lacquer) 16px);
 }
 
 .bar > p {
@@ -546,7 +982,7 @@
 
 .bar > div {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .main,
@@ -556,34 +992,45 @@
   min-height: 52px;
   padding: 0 8px;
   place-items: center;
-  border-radius: 8px;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
 }
 
+/* 자개 판 위로 빛이 한 번씩 지나간다 */
 .main {
-  flex-grow: 1.35;
-  background: var(--seal);
-  color: #fff;
-  font-size: 17px;
+  composes: m-main from global;
+  position: relative;
+  flex-grow: 1.3;
+  overflow: hidden;
+}
+
+.main::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 45%), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: sweep 3.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0%,
+  55% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(400%) skewX(-18deg);
+  }
 }
 
 .second {
-  border: 1px solid rgb(235 225 201 / 55%);
-  font-size: 14px;
-}
-
-.second:disabled {
-  border-style: dashed;
-  color: #a9a8ad;
-  cursor: not-allowed;
-}
-
-.main:active,
-.second:active:not(:disabled) {
-  filter: brightness(0.88);
+  composes: m-second from global;
+  font-size: 15px;
 }
 
 /* ---- 귀가역 고르기 ---- */
@@ -600,18 +1047,18 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(10 13 26 / 70%);
+  background: rgb(5 6 9 / 76%);
 }
 
 .sheet {
+  composes: m-paper from global;
   position: relative;
   max-height: 100%;
   padding: 8px 12px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 14px 14px 0 0;
-  background: var(--paper);
-  color: var(--ink);
+  border-top: 4px double var(--ink);
+  border-radius: 4px 4px 0 0;
   animation: rise 180ms ease-out;
 }
 
@@ -623,17 +1070,15 @@
   outline-color: var(--seal);
 }
 
-@keyframes rise {
-  from {
-    transform: translateY(40px);
-  }
-}
-
 .sheetHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-left: 4px;
+}
+
+.sheetHead h2 {
+  font-size: 18px;
 }
 
 .sheetClose {
@@ -656,7 +1101,7 @@
   min-height: 58px;
   padding: 4px 2px;
   border: 1px solid #8d7f66;
-  border-radius: 8px;
+  border-radius: 2px;
   line-height: 1.3;
 }
 
@@ -678,10 +1123,52 @@
   font-size: 12px;
 }
 
+@media (max-height: 700px) {
+  .head h1 {
+    margin-top: 0;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+
+  .lead {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .art {
+    max-width: 300px;
+    margin: -58px auto 0;
+  }
+
+  .tilt {
+    margin-top: 8px;
+  }
+}
+
+/* 움직임 줄이기: 내용과 조작은 같고 움직임만 끈다 */
 @media (prefers-reduced-motion: reduce) {
-  .cardChanged,
-  .cardChanged .bell,
-  .sheet {
-    animation: none;
+  .home *,
+  .home *::before,
+  .home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .card {
+    transform: none;
+  }
+
+  .scene :global(.jg-hit[data-lit]) {
+    fill: rgb(255 239 195 / 25%);
+  }
+
+  .scene:has([data-bell][data-lit]) :global(.jg-bell) {
+    filter: brightness(1.7);
+  }
+
+  .scene :global(.jg-train),
+  .replay,
+  .intro {
+    display: none;
   }
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Brand } from '@/shared/Logo';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useDemoMode, useDisplayNow } from '@/contract/clock';
@@ -66,6 +67,7 @@ const SCREENS = [
 export function ReportNav({ here, place }: { here?: string; place: '위' | '아래' }) {
   return (
     <nav className={styles.nav} aria-label={`다른 화면, ${place}`}>
+      {place === '위' && <Brand />}
       {SCREENS.filter((s) => s.href !== here).map((s) => (
         <Link key={s.href} href={s.href}>
           {s.label}

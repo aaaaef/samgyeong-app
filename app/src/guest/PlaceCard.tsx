@@ -43,6 +43,12 @@ export function PlaceCard({ people, groupLeaveMin, shopId, walkMin, bufferMin }:
         · 도보 {walkMin}분 · 여유 {bufferMin}분
       </p>
       <BellIcon className={styles.cardBell} />
+      <span className={styles.docTitle} aria-hidden="true" lang="zh-Hant">
+        通行帖
+      </span>
+      <span className={styles.stamp} aria-hidden="true" lang="zh-Hant">
+        三更
+      </span>
     </section>
   );
 }

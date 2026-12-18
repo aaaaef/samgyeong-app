@@ -19,8 +19,8 @@
 
 .warning {
   padding: 12px 14px;
-  border: 1px solid var(--brass);
-  border-radius: 4px;
+  border: 1px solid var(--pearl);
+  border-radius: 3px;
 }
 
 .missing {
@@ -40,36 +40,89 @@
   width: calc(148 * var(--u));
   height: calc(210 * var(--u));
   padding: calc(8 * var(--u));
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: var(--hanji);
+  background-position: var(--hanji-pos);
+  background-size: var(--hanji-size);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 35%);
   color: var(--ink);
   text-align: center;
 }
 
+/* 겹줄은 border와 outline이라 배경 그래픽 없이도 인쇄된다 */
 .border {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: calc(12 * var(--u)) calc(6 * var(--u));
+  padding: calc(7 * var(--u)) calc(6 * var(--u)) calc(12 * var(--u));
   border: calc(0.6 * var(--u)) solid var(--ink);
   outline: calc(0.25 * var(--u)) solid var(--ink);
   outline-offset: calc(-2.2 * var(--u));
 }
 
 .border h1 {
+  margin-top: calc(-3 * var(--u));
+  /* 한지 위의 제목은 명조 */
+  font-family: var(--serif);
+  font-weight: 700;
   font-size: calc(11 * var(--u));
   line-height: 1.25;
 }
 
 .walk {
   margin-top: calc(-4 * var(--u));
+  color: var(--ink-soft);
   font-size: calc(6 * var(--u));
+}
+
+/* 장식: 범종, 세로 글씨 人定鐘, 도장 鐘. 모두 aria-hidden이고 QR의 흰 여백 밖에 둔다 */
+.bell {
+  flex: none;
+  width: calc(13 * var(--u));
+  color: var(--ink-soft);
+}
+
+.vert,
+.stamp {
+  position: absolute;
+  font-family: var(--serif);
+  font-weight: 700;
+  pointer-events: none;
+  user-select: none;
+  writing-mode: vertical-rl;
+}
+
+.vert {
+  top: calc(6 * var(--u));
+  right: calc(5 * var(--u));
+  color: var(--ink-soft);
+  font-size: calc(4.6 * var(--u));
+  letter-spacing: calc(1.6 * var(--u));
+}
+
+.stamp {
+  /* 문구와 겹치지 않게 아래 여백 안에만 둔다 */
+  right: calc(4 * var(--u));
+  bottom: calc(1.5 * var(--u));
+  display: grid;
+  width: calc(9.5 * var(--u));
+  height: calc(9.5 * var(--u));
+  place-items: center;
+  border: calc(0.6 * var(--u)) solid var(--seal);
+  border-radius: calc(0.8 * var(--u));
+  color: var(--seal);
+  font-size: calc(5.4 * var(--u));
+  line-height: 1;
+  transform: rotate(8deg);
 }
 
 .qr {
   width: calc(96 * var(--u));
   height: calc(96 * var(--u));
+  outline: calc(0.25 * var(--u)) solid var(--paper-edge);
 }
 
 .qr svg {
@@ -103,6 +156,7 @@
     height: 209mm;
     overflow: hidden;
     background: none;
+    box-shadow: none;
     break-inside: avoid;
   }
 }

@@ -57,12 +57,12 @@ export function SeoulReport() {
           </p>
           <BasisNote table={onlyCells(data.table, cellsOf(data.rows))} />
 
-          <section aria-labelledby="cut-title">
+          <section className={styles.ledger} aria-labelledby="cut-title">
             <h2 id="cut-title">자정 전에 끊기는 {seoul.cut.length}개 방향</h2>
             <RankTable rows={seoul.cut} label="cut-title" />
           </section>
 
-          <section aria-labelledby="late-title">
+          <section className={styles.ledger} aria-labelledby="late-title">
             <h2 id="late-title">자정 넘어 운행 · 알리기 먼저</h2>
             <p className={styles.dim}>
               막차가 자정을 넘는 {seoul.late.length}개 방향이에요. 늘리기보다 아직 탈 수 있다고 알리는

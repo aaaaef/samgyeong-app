@@ -1,3 +1,4 @@
+import { Brand } from '@/shared/Logo';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { isWeekdayService, NOT_WEEKDAY_NOTICE } from '@/contract/calendar';
@@ -131,7 +132,7 @@ export function PassView({ pass }: { pass: Pass }) {
     <div className={styles.screen}>
       <p className={styles.brand}>
         <Link href="/">
-          삼경 <span lang="zh-Hant">三更</span>
+          <Brand />
         </Link>
       </p>
       <h1>{hubName(pass.hub)}에서 만나요</h1>

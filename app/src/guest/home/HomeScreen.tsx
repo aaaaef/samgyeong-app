@@ -23,9 +23,14 @@ import {
 import type { ChangeReason, HubResult, StationId, Timetable } from '@/contract/types';
 import { explainChange, rankHubs, serviceClock } from '@/core';
 import { TimetableNote } from '@/shared/TimetableNote';
+import { CityScene, useScene } from './CityScene';
 import styles from './home.module.css';
-import { HubMap } from './HubMap';
+import { Intro, shouldPlayIntro } from './Intro';
+import { Brand } from '@/shared/Logo';
+import { RankList } from './RankList';
+import { restart } from './scene';
 import { StationPicker } from './StationPicker';
+import { useLight, useTilt } from './useLight';
 import { TopCard } from './TopCard';
 import { useTimetable } from './useTimetable';
 import { timeText, withSubject, withToward } from './words';
@@ -46,6 +51,24 @@ export function HomeScreen() {
   const [edited, setEdited] = useState<{ from: StationId[]; to: StationId[] } | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const answer = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const tilt = useRef<HTMLDivElement>(null);
+  const scene = useScene();
+  /** 인트로를 튼 횟수. 0이면 틀지 않는다 */
+  const [intro, setIntro] = useState(0);
+  const now = useDisplayNow();
+  useLight(root);
+  useTilt(tilt);
+
+  // 탭에서 S1을 처음 열 때 한 번만 튼다
+  useEffect(() => {
+    if (shouldPlayIntro()) setIntro(1);
+  }, []);
+
+  /** 종을 흔든다. 소리는 내지 않는다. 움직임 줄이기에서는 CSS가 끈다 */
+  const ring = () => {
+    if (root.current) restart(root.current, 'jg-ringing');
+  };
 
   const { members, walkMin } = party;
   const results = useMemo(() => rank(members, walkMin, table), [members, walkMin, table]);
@@ -61,6 +84,15 @@ export function HomeScreen() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     answer.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   }, [edited]);
+
+  // 1위가 바뀌면 카드가 넘어가며 종이 한 번 흔들린다
+  const changedTo = reason?.to ?? null;
+  useEffect(() => {
+    if (changedTo && root.current) restart(root.current, 'jg-ringing');
+  }, [changedTo]);
+
+  // 화면에 보이는 시각이 늦을수록 밤이 깊다: 18:40에 0, 다음 날 00:01에 1
+  const depth = now ? Math.min(1, Math.max(0, (serviceClock(now).nowMin - 1120) / 321)) : 0;
 
   /** 늘 저장된 최신 일행에서 고친다. 빠르게 여러 번 눌러도 어긋나지 않는다 */
   const editMembers = (change: (latest: StationId[]) => StationId[]) => {
@@ -96,6 +128,7 @@ export function HomeScreen() {
       ref={addButton}
       type="button"
       className={look}
+      data-light={look === styles.main ? true : undefined}
       data-testid="add-member"
       disabled={full}
       aria-haspopup="dialog"
@@ -120,32 +153,46 @@ export function HomeScreen() {
   );
 
   return (
-    <div className={styles.home}>
+    <div ref={root} className={styles.home}>
+      {intro > 0 && <Intro key={intro} scene={scene} onDone={() => setIntro(0)} />}
       <header className={styles.head}>
         <div className={styles.brand}>
-          <p>
-            삼경 <span lang="zh-Hant">三更</span>
-          </p>
-          {demo && (
+          <Brand />
+          <div className={styles.headButtons}>
+            {demo && (
+              <button
+                type="button"
+                className={styles.reset}
+                data-testid="demo-reset"
+                onClick={() => {
+                  resetDemoExample();
+                  setEdited(null);
+                }}
+              >
+                예시 처음부터
+              </button>
+            )}
             <button
               type="button"
-              className={styles.reset}
-              data-testid="demo-reset"
-              onClick={() => {
-                resetDemoExample();
-                setEdited(null);
-              }}
+              className={styles.replay}
+              data-testid="intro-replay"
+              aria-label="인트로 다시 보기"
+              title="인트로 다시 보기"
+              onClick={() => setIntro((n) => n + 1)}
             >
-              예시 처음부터
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M3 10A9 9 0 1 1 5 18M3 4V10H9" />
+                <path d="M10 9L15 12L10 15Z" fill="currentColor" />
+              </svg>
             </button>
-          )}
+          </div>
         </div>
         {ready && count === 1 ? (
           <h1>{withToward(stationName(members[0]!))} 돌아가는 밤</h1>
         ) : (
           <h1>
             어디서 만나야 <br />
-            가장 오래 함께 있을까요?
+            <span className={styles.nacreText}>가장 오래</span> 함께 있을까요?
           </h1>
         )}
         <p className={styles.lead}>
@@ -153,6 +200,7 @@ export function HomeScreen() {
             ? '친구를 더하면 다 같이 가장 오래 있을 동네를 알려 줘요.'
             : '귀가역을 고르면 다 같이 가장 오래 있을 동네를 알려 줘요.'}
         </p>
+        <CityScene scene={scene} depth={depth} onBell={ring} />
       </header>
 
       <div ref={answer} className={styles.answer}>
@@ -177,7 +225,11 @@ export function HomeScreen() {
         )}
 
         <div aria-live="polite">
-          {count > 1 && top && <TopCard top={top} tied={tied} walkMin={walkMin} reason={reason} />}
+          {count > 1 && top && (
+            <div ref={tilt} className={styles.tilt}>
+              <TopCard top={top} tied={tied} walkMin={walkMin} reason={reason} />
+            </div>
+          )}
           {reason && results && <Reason reason={reason} results={results} />}
           {results && !top && (
             <p className={styles.notice}>
@@ -200,12 +252,12 @@ export function HomeScreen() {
 
       {count > 0 && elsewhere}
 
-      <section className={styles.compare} aria-labelledby="compare-title">
-        <div className={styles.compareHead}>
-          <h2 id="compare-title">{results ? '동네마다 일어날 시각' : '비교하는 동네 여섯 곳'}</h2>
-          {results && <p>평일 시간표 기준</p>}
-        </div>
-        {results && (
+      {results && (
+        <section className={styles.compare} aria-labelledby="compare-title">
+          <div className={styles.compareHead}>
+            <h2 id="compare-title">동네마다 일어날 시각</h2>
+            <p>평일 시간표 기준</p>
+          </div>
           <div className={styles.walk}>
             <span id="walk-label">역까지 걷는 시간</span>
             <div role="group" aria-labelledby="walk-label">
@@ -230,22 +282,15 @@ export function HomeScreen() {
               </button>
             </div>
           </div>
-        )}
-        <HubMap results={results} />
-        {results && (
-          <ol className={styles.ranks}>
-            {results.map((r) => (
-              <HubRow key={r.hub} result={r} results={results} />
-            ))}
-          </ol>
-        )}
-        {close && (
-          <p className={styles.small}>
-            모든 동네에 같은 도보 시간을 적용했어요. 실제 가게별 도보 시간에 따라 순위가 달라질 수
-            있어요.
-          </p>
-        )}
-      </section>
+          <RankList results={results} walkMin={walkMin} />
+          {close && (
+            <p className={styles.small}>
+              모든 동네에 같은 도보 시간을 적용했어요. 실제 가게별 도보 시간에 따라 순위가 달라질 수
+              있어요.
+            </p>
+          )}
+        </section>
+      )}
 
       {ready && table && results && <BasisNote demo={demo} table={table} late />}
       {count === 0 && elsewhere}
@@ -272,6 +317,7 @@ export function HomeScreen() {
                 key="join"
                 type="button"
                 className={styles.main}
+                data-light
                 data-testid="demo-add-seohyeon"
                 onClick={() =>
                   editMembers((latest) => (isDemoPair(latest) ? [...latest, 'seohyeon'] : latest))
@@ -281,7 +327,7 @@ export function HomeScreen() {
               </button>
             )}
             {count > 1 && !quickJoin && top && (
-              <Link key="make" className={styles.main} href={makeHref(top.hub)}>
+              <Link key="make" className={styles.main} data-light href={makeHref(top.hub)}>
                 통행첩 만들기
               </Link>
             )}
@@ -331,45 +377,6 @@ function Reason({ reason, results }: { reason: ChangeReason; results: HubResult[
         </div>
       </dl>
     </div>
-  );
-}
-
-function HubRow({ result: r, results }: { result: HubResult; results: HubResult[] }) {
-  const marks = { 'data-testid': `hub-row-${r.hub}`, 'data-rank': r.rank ?? '' };
-  if (r.rank === null) {
-    return (
-      <li>
-        <div className={styles.rowUnknown} {...marks}>
-          <span className={styles.rowRank}>–</span>
-          <span className={styles.rowName}>
-            <strong>{hubName(r.hub)}</strong>
-            <small>막차 미확인: {r.missing.map(stationName).join(', ')}</small>
-          </span>
-        </div>
-      </li>
-    );
-  }
-  const shared = results.filter((o) => o.rank === r.rank).length > 1;
-  const behind = results[0]!.groupLeaveMin! - r.groupLeaveMin!;
-  const first = memberLabels(r.firstLeavers.map((i) => r.members[i]!.station)).join(' · ');
-  return (
-    <li>
-      <Link className={styles.row} href={makeHref(r.hub)} {...marks}>
-        <span className={styles.rowRank}>
-          {shared && <small>공동 </small>}
-          {r.rank}위
-        </span>
-        <span className={styles.rowName}>
-          <strong>{hubName(r.hub)}</strong>
-          <small>
-            {r.firstLeavers.length < r.members.length && `${first} 먼저`}
-            {r.firstLeavers.length < r.members.length && behind > 0 && ' · '}
-            {behind > 0 && `${behind}분 짧음`}
-          </small>
-        </span>
-        <span className={styles.rowTime}>{timeText(r.groupLeaveMin!)}</span>
-      </Link>
-    </li>
   );
 }
 

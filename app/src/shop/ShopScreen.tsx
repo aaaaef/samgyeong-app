@@ -1,5 +1,6 @@
 'use client';
 
+import { Brand } from '@/shared/Logo';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -64,7 +65,7 @@ function Seat({ shop }: { shop: Shop }) {
     <div className={styles.shop}>
       <header className={styles.head}>
         <p className={styles.brand}>
-          삼경 <span lang="zh-Hant">三更</span>
+          <Brand />
         </p>
         <h1 data-testid="shop-name">{shop.name}</h1>
         <p className={styles.lead} data-testid="shop-walk" data-walk={shop.walkMin}>
@@ -274,7 +275,7 @@ function UnknownShop() {
     <div className={styles.shop} data-testid="shop-unknown">
       <header className={styles.head}>
         <p className={styles.brand}>
-          삼경 <span lang="zh-Hant">三更</span>
+          <Brand />
         </p>
         <h1>
           이 QR은 쓸 수 없어요. <br />
