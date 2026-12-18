@@ -12,7 +12,7 @@ test('AC-33 manifest와 아이콘 4개', async ({ page, request }) => {
   expect(manifest).toMatchObject({
     name: '삼경 三更',
     short_name: '삼경',
-    start_url: '/',
+    start_url: '/start',
     display: 'standalone',
     background_color: '#1d2642',
     theme_color: '#1d2642',

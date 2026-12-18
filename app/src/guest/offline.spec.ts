@@ -7,7 +7,7 @@ test.use({ serviceWorkers: 'allow' });
 test.afterAll(closeDb);
 
 const THREE = ['daehwa', 'bupyeong', 'seohyeon'];
-const SCREENS = ['/', '/make', '/s/konkuk-a', '/s/konkuk-b', '/data/timetable.v1.json'];
+const SCREENS = ['/', '/start', '/make', '/s/konkuk-a', '/s/konkuk-b', '/data/timetable.v1.json'];
 
 /** 이름이 name으로 시작하는 저장 공간에 남은 주소 */
 const keptIn = (page: Page, name: string) =>

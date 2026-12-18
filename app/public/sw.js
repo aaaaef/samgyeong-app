@@ -1,6 +1,6 @@
 /*
  * 오프라인 조회 (명세 7번). 저장된 화면은 통신이 안 될 때만 쓴다. 통신이 되면 늘 새 화면이 먼저다.
- *   - S1·S2·S4와 막차표는 설치할 때 미리 받는다
+ *   - S1·대문·S2·S4와 막차표는 설치할 때 미리 받는다
  *   - 통행첩은 연 적 있는 것만, 만료 시각과 함께 남긴다. 만료는 기기의 실제 시각으로 본다
  *   - GET만 다룬다. 저장 요청과 다시 보내기는 화면 코드(src/guest/outbox)가 한다
  * 시연 시계는 여기서 쓰지 않는다.
@@ -12,7 +12,7 @@ const ASSETS = 'samgyeong-assets-v1';
 const PASSES = 'samgyeong-passes-v1';
 
 /** 가게와 막차표가 바뀌면 같이 고친다. src/guest/offline.test.ts가 contract와 대조한다 */
-const SCREEN_PATHS = ['/', '/make', '/s/konkuk-a', '/s/konkuk-b'];
+const SCREEN_PATHS = ['/', '/start', '/make', '/s/konkuk-a', '/s/konkuk-b'];
 const TIMETABLE = '/data/timetable.v1.json';
 
 const PASS_PATH = /^\/p\/[A-Za-z0-9_-]{22}$/;

@@ -1,10 +1,12 @@
 import type { MetadataRoute } from 'next';
+import { START_HREF } from '@/contract/links';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: '삼경 三更',
     short_name: '삼경',
-    start_url: '/',
+    // 홈 화면 앱도 대문에서 시작한다 (명세 2.25)
+    start_url: START_HREF,
     display: 'standalone',
     background_color: '#1d2642',
     theme_color: '#1d2642',
